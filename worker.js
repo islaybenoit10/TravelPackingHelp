@@ -1,0 +1,220 @@
+/**
+ * Forecast Worker — TravelPackingHelp
+ *
+ * Takes a US city + state, hands back seven days of weather for it.
+ * Runs the National Weather Service chain on Cloudflare's side, because a
+ * browser cannot set the User-Agent header the NWS requires.
+ *
+ *   GET /?city=Spokane&state=WA
+ *
+ * Returns JSON:
+ *   { place: "Spokane, WA", days: [ { date, name, high, low, wind, gust,
+ *     rainChance, short, windy } ] }
+ */
+
+const NWS = "https://api.weather.gov";
+
+// The NWS wants to know who is calling. Cloudflare sets its own headers, so
+// this is added on top.
+const NWS_HEADERS = {
+  "User-Agent": "TravelPackingHelp (BMIS 235 student project)",
+  "Accept": "application/geo+json",
+};
+
+const JSON_HEADERS = {
+  "content-type": "application/json; charset=utf-8",
+  "access-control-allow-origin": "*",
+  "cache-control": "public, max-age=1800",
+};
+
+export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, OPTIONS",
+        },
+      });
+    }
+
+    const city = (url.searchParams.get("city") || "").trim();
+    const state = (url.searchParams.get("state") || "").trim();
+
+    if (!city || !state) {
+      return json({ error: "Send both a city and a state, e.g. ?city=Spokane&state=WA" }, 400);
+    }
+
+    try {
+      const point = await geocode(city, state);
+      if (!point) {
+        return json({ error: `I could not find ${city}, ${state}. Check the spelling and try again.` }, 404);
+      }
+
+      const days = await forecastFor(point.lat, point.lon);
+      if (!days.length) {
+        return json({ error: "The forecast service had no data for that location." }, 502);
+      }
+
+      return json({
+        place: point.label,
+        days: days.slice(0, 7),
+      });
+    } catch (err) {
+      return json({ error: "The forecast service is not responding right now. Try again shortly." }, 502);
+    }
+  },
+};
+
+/**
+ * Turn "Spokane", "WA" into coordinates.
+ * Uses the Census geocoder, which is free, keyless and covers US addresses.
+ * Falls back to a small built-in table so common golf towns still resolve
+ * if the geocoder is unavailable.
+ */
+async function geocode(city, state) {
+  const st = state.toUpperCase().slice(0, 2);
+
+  const censusUrl =
+    "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress" +
+    "?address=" + encodeURIComponent(`${city}, ${st}`) +
+    "&benchmark=Public_AR_Current&format=json";
+
+  try {
+    const res = await fetch(censusUrl);
+    if (res.ok) {
+      const data = await res.json();
+      const matches = data?.result?.addressMatches || [];
+      if (matches.length) {
+        const m = matches[0];
+        return {
+          lat: round4(m.coordinates.y),
+          lon: round4(m.coordinates.x),
+          label: label(m.addressComponents?.city || city, st),
+        };
+      }
+    }
+  } catch (_) {
+    // fall through to the table below
+  }
+
+  const fallback = FALLBACK[`${city.toLowerCase().trim()},${st}`];
+  if (fallback) {
+    return { lat: fallback[0], lon: fallback[1], label: label(city, st) };
+  }
+
+  return null;
+}
+
+/**
+ * Coordinates -> NWS grid -> seven-day forecast, trimmed to what the page needs.
+ */
+async function forecastFor(lat, lon) {
+  const pointsRes = await fetch(`${NWS}/points/${lat},${lon}`, { headers: NWS_HEADERS });
+  if (!pointsRes.ok) throw new Error("points lookup failed");
+
+  const points = await pointsRes.json();
+  const forecastUrl = points?.properties?.forecast;
+  if (!forecastUrl) throw new Error("no forecast url on the points response");
+
+  const forecastRes = await fetch(forecastUrl, { headers: NWS_HEADERS });
+  if (!forecastRes.ok) throw new Error("forecast lookup failed");
+
+  const forecast = await forecastRes.json();
+  const periods = forecast?.properties?.periods || [];
+
+  return periods.map((p) => {
+    const wind = parseWind(p.windSpeed); // "10 to 15 mph" -> 15
+    return {
+      date: (p.startTime || "").slice(0, 10),
+      name: p.name,
+      isDaytime: !!p.isDaytime,
+      high: p.isDaytime ? p.temperature : null,
+      low: !p.isDaytime ? p.temperature : null,
+      wind: wind.mid,
+      gust: wind.max,
+      rainChance: p.probabilityOfPrecipitation?.value ?? 0,
+      short: p.shortForecast || "",
+      windy: wind.max >= 20,
+    };
+  });
+}
+
+/** "8 mph" -> {mid:8,max:8};  "10 to 15 mph" -> {mid:12,max:15} */
+function parseWind(text) {
+  const nums = String(text || "").match(/\d+/g);
+  if (!nums || !nums.length) return { mid: 0, max: 0 };
+  const vals = nums.map(Number);
+  const max = Math.max(...vals);
+  const mid = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  return { mid, max };
+}
+
+function round4(n) {
+  return Math.round(Number(n) * 10000) / 10000;
+}
+
+function label(city, state) {
+  return `${city}, ${state}`;
+}
+
+function json(body, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
+}
+
+/**
+ * Small safety net for the towns this project is most likely to be used for,
+ * so a hiccup at the geocoder does not take the whole tool down.
+ */
+const FALLBACK = {
+  "spokane,wa": [47.6588, -117.426],
+  "pullman,wa": [46.7298, -117.1817],
+  "seattle,wa": [47.6062, -122.3321],
+  "portland,or": [45.5152, -122.6784],
+  "bend,or": [44.0582, -121.3153],
+  "bandon,or": [43.1189, -124.4084],
+  "eugene,or": [44.0521, -123.0868],
+  "boise,id": [43.615, -116.2023],
+  "coeur d'alene,id": [47.6777, -116.7805],
+  "missoula,mt": [46.8721, -113.994],
+  "denver,co": [39.7392, -104.9903],
+  "boulder,co": [40.015, -105.2705],
+  "salt lake city,ut": [40.7608, -111.891],
+  "tempe,az": [33.4255, -111.94],
+  "tucson,az": [32.2226, -110.9747],
+  "scottsdale,az": [33.4942, -111.9261],
+  "phoenix,az": [33.4484, -112.074],
+  "las vegas,nv": [36.1699, -115.1398],
+  "palm springs,ca": [33.8303, -116.5453],
+  "san diego,ca": [32.7157, -117.1611],
+  "los angeles,ca": [34.0522, -118.2437],
+  "monterey,ca": [36.6002, -121.8947],
+  "san francisco,ca": [37.7749, -122.4194],
+  "sacramento,ca": [38.5816, -121.4944],
+  "dallas,tx": [32.7767, -96.797],
+  "austin,tx": [30.2672, -97.7431],
+  "houston,tx": [29.7604, -95.3698],
+  "el paso,tx": [31.7619, -106.485],
+  "orlando,fl": [28.5383, -81.3792],
+  "miami,fl": [25.7617, -80.1918],
+  "atlanta,ga": [33.749, -84.388],
+  "savannah,ga": [32.0809, -81.0912],
+  "nashville,tn": [36.1627, -86.7816],
+  "charlotte,nc": [35.2271, -80.8431],
+  "charleston,sc": [32.7765, -79.9311],
+  "myrtle beach,sc": [33.6891, -78.8867],
+  "chicago,il": [41.8781, -87.6298],
+  "kansas city,mo": [39.0997, -94.5786],
+  "st. louis,mo": [38.627, -90.1994],
+  "minneapolis,mn": [44.9778, -93.265],
+  "omaha,ne": [41.2565, -95.9345],
+  "tulsa,ok": [36.154, -95.9928],
+  "albuquerque,nm": [35.0844, -106.6504],
+  "walla walla,wa": [46.0646, -118.343],
+  "honolulu,hi": [21.3069, -157.8583],
+  "boston,ma": [42.3601, -71.0589],
+  "new york,ny": [40.7128, -74.006],
+  "washington,dc": [38.9072, -77.0369],
+};

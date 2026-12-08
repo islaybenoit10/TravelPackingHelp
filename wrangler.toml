@@ -1,0 +1,9 @@
+name = "forecast"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# The NWS requires a User-Agent header, which a browser cannot set.
+# This Worker runs on Cloudflare's side and adds it for you.
+
+[observability]
+enabled = true
