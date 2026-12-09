@@ -1,21 +1,16 @@
 /**
- * Forecast Worker — TravelPackingHelp
+ * TravelPackingHelp worker.
  *
- * Takes a US city + state, hands back seven days of weather for it.
- * Runs the National Weather Service chain on Cloudflare's side, because a
- * browser cannot set the User-Agent header the NWS requires.
+ * Two jobs:
+ *   /                        -> the website (served from index.html)
+ *   /?city=Spokane&state=WA  -> the 7-day forecast as JSON
  *
- *   GET /?city=Spokane&state=WA
- *
- * Returns JSON:
- *   { place: "Spokane, WA", days: [ { date, name, high, low, wind, gust,
- *     rainChance, short, windy } ] }
+ * The forecast runs here rather than in the browser because the National
+ * Weather Service requires a User-Agent header, which a browser cannot set.
  */
 
 const NWS = "https://api.weather.gov";
 
-// The NWS wants to know who is calling. Cloudflare sets its own headers, so
-// this is added on top.
 const NWS_HEADERS = {
   "User-Agent": "TravelPackingHelp (BMIS 235 student project)",
   "Accept": "application/geo+json",
@@ -28,7 +23,7 @@ const JSON_HEADERS = {
 };
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
 
     if (request.method === "OPTIONS") {
@@ -42,6 +37,13 @@ export default {
 
     const city = (url.searchParams.get("city") || "").trim();
     const state = (url.searchParams.get("state") || "").trim();
+
+    // No city asked for: this is a page request, so hand back the website.
+    if (!city && !state) {
+      if (url.pathname === "/" || url.pathname === "/index.html") {
+        if (env && env.ASSETS) return env.ASSETS.fetch(request);
+      }
+    }
 
     if (!city || !state) {
       return json({ error: "Send both a city and a state, e.g. ?city=Spokane&state=WA" }, 400);
@@ -58,10 +60,7 @@ export default {
         return json({ error: "The forecast service had no data for that location." }, 502);
       }
 
-      return json({
-        place: point.label,
-        days: days.slice(0, 7),
-      });
+      return json({ place: point.label, days: days.slice(0, 7) });
     } catch (err) {
       return json({ error: "The forecast service is not responding right now. Try again shortly." }, 502);
     }
@@ -71,22 +70,17 @@ export default {
 /**
  * Turn "Spokane", "WA" into coordinates.
  *
- * The built-in table is tried FIRST. It cannot fail and it covers the towns
+ * The built-in table is tried FIRST: it cannot fail and it covers the towns
  * this tool is most likely to be asked about, so the common case never
- * depends on an outside service being up. The geocoders are only reached for
- * a city the table does not know.
+ * depends on an outside service being up.
  */
 async function geocode(city, state) {
   const st = state.toUpperCase().trim().slice(0, 2);
   const clean = city.trim();
 
-  // 1. Built-in table.
   const hit = FALLBACK[clean.toLowerCase() + "," + st.toLowerCase()];
   if (hit) return { lat: hit[0], lon: hit[1], label: titleCase(clean) + ", " + st };
 
-  // 2. Census endpoints. The first is its place-name mode, which is built for
-  //    "City, ST" rather than a street address; the second is the address
-  //    parser, kept as a second chance.
   const attempts = [
     "https://geocoding.geo.census.gov/geocoder/geographies/address" +
       "?address=" + encodeURIComponent(clean + ", " + st) +
@@ -124,9 +118,7 @@ function titleCase(s) {
     .replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
 }
 
-/**
- * Coordinates -> NWS grid -> seven-day forecast, trimmed to what the page needs.
- */
+/** Coordinates -> NWS grid -> seven-day forecast, trimmed for the page. */
 async function forecastFor(lat, lon) {
   const pointsRes = await fetch(NWS + "/points/" + lat + "," + lon, { headers: NWS_HEADERS });
   if (!pointsRes.ok) throw new Error("points lookup failed");
@@ -181,10 +173,7 @@ function json(body, status) {
   });
 }
 
-/**
- * Towns this project is most likely to be used for. Checked before any
- * outside service, so these always resolve.
- */
+/** Towns this project is most likely to be used for. Checked first. */
 const FALLBACK = {
   "spokane,wa": [47.6588, -117.426],
   "pullman,wa": [46.7298, -117.1817],
