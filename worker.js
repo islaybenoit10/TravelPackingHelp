@@ -50,7 +50,7 @@ export default {
     try {
       const point = await geocode(city, state);
       if (!point) {
-        return json({ error: `I could not find ${city}, ${state}. Check the spelling and try again.` }, 404);
+        return json({ error: "I could not find " + city + ", " + state + ". Check the spelling and try again." }, 404);
       }
 
       const days = await forecastFor(point.lat, point.lon);
@@ -70,63 +70,80 @@ export default {
 
 /**
  * Turn "Spokane", "WA" into coordinates.
- * Uses the Census geocoder, which is free, keyless and covers US addresses.
- * Falls back to a small built-in table so common golf towns still resolve
- * if the geocoder is unavailable.
+ *
+ * The built-in table is tried FIRST. It cannot fail and it covers the towns
+ * this tool is most likely to be asked about, so the common case never
+ * depends on an outside service being up. The geocoders are only reached for
+ * a city the table does not know.
  */
 async function geocode(city, state) {
-  const st = state.toUpperCase().slice(0, 2);
+  const st = state.toUpperCase().trim().slice(0, 2);
+  const clean = city.trim();
 
-  const censusUrl =
+  // 1. Built-in table.
+  const hit = FALLBACK[clean.toLowerCase() + "," + st.toLowerCase()];
+  if (hit) return { lat: hit[0], lon: hit[1], label: titleCase(clean) + ", " + st };
+
+  // 2. Census endpoints. The first is its place-name mode, which is built for
+  //    "City, ST" rather than a street address; the second is the address
+  //    parser, kept as a second chance.
+  const attempts = [
+    "https://geocoding.geo.census.gov/geocoder/geographies/address" +
+      "?address=" + encodeURIComponent(clean + ", " + st) +
+      "&benchmark=Public_AR_Current&vintage=Current_Current&format=json",
     "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress" +
-    "?address=" + encodeURIComponent(`${city}, ${st}`) +
-    "&benchmark=Public_AR_Current&format=json";
+      "?address=" + encodeURIComponent(clean + ", " + st) +
+      "&benchmark=Public_AR_Current&format=json",
+  ];
 
-  try {
-    const res = await fetch(censusUrl);
-    if (res.ok) {
-      const data = await res.json();
-      const matches = data?.result?.addressMatches || [];
-      if (matches.length) {
-        const m = matches[0];
-        return {
-          lat: round4(m.coordinates.y),
-          lon: round4(m.coordinates.x),
-          label: label(m.addressComponents?.city || city, st),
-        };
-      }
+  for (const attempt of attempts) {
+    try {
+      const res = await fetch(attempt);
+      if (!res.ok) continue;
+      const data = JSON.parse(await res.text());
+      const matches = (data && data.result && data.result.addressMatches) || [];
+      if (!matches.length) continue;
+      const m = matches[0];
+      const found = (m.addressComponents && m.addressComponents.city) || clean;
+      return {
+        lat: round4(m.coordinates.y),
+        lon: round4(m.coordinates.x),
+        label: titleCase(found) + ", " + st,
+      };
+    } catch (_) {
+      // try the next attempt
     }
-  } catch (_) {
-    // fall through to the table below
-  }
-
-  const fallback = FALLBACK[`${city.toLowerCase().trim()},${st}`];
-  if (fallback) {
-    return { lat: fallback[0], lon: fallback[1], label: label(city, st) };
   }
 
   return null;
+}
+
+function titleCase(s) {
+  return String(s)
+    .toLowerCase()
+    .replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
 }
 
 /**
  * Coordinates -> NWS grid -> seven-day forecast, trimmed to what the page needs.
  */
 async function forecastFor(lat, lon) {
-  const pointsRes = await fetch(`${NWS}/points/${lat},${lon}`, { headers: NWS_HEADERS });
+  const pointsRes = await fetch(NWS + "/points/" + lat + "," + lon, { headers: NWS_HEADERS });
   if (!pointsRes.ok) throw new Error("points lookup failed");
 
   const points = await pointsRes.json();
-  const forecastUrl = points?.properties?.forecast;
+  const forecastUrl = points && points.properties && points.properties.forecast;
   if (!forecastUrl) throw new Error("no forecast url on the points response");
 
   const forecastRes = await fetch(forecastUrl, { headers: NWS_HEADERS });
   if (!forecastRes.ok) throw new Error("forecast lookup failed");
 
   const forecast = await forecastRes.json();
-  const periods = forecast?.properties?.periods || [];
+  const periods = (forecast && forecast.properties && forecast.properties.periods) || [];
 
-  return periods.map((p) => {
-    const wind = parseWind(p.windSpeed); // "10 to 15 mph" -> 15
+  return periods.map(function (p) {
+    const wind = parseWind(p.windSpeed);
+    const pop = p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value;
     return {
       date: (p.startTime || "").slice(0, 10),
       name: p.name,
@@ -135,43 +152,44 @@ async function forecastFor(lat, lon) {
       low: !p.isDaytime ? p.temperature : null,
       wind: wind.mid,
       gust: wind.max,
-      rainChance: p.probabilityOfPrecipitation?.value ?? 0,
+      rainChance: pop === null || pop === undefined ? 0 : pop,
       short: p.shortForecast || "",
       windy: wind.max >= 20,
     };
   });
 }
 
-/** "8 mph" -> {mid:8,max:8};  "10 to 15 mph" -> {mid:12,max:15} */
+/** "8 mph" -> {mid:8,max:8};  "10 to 15 mph" -> {mid:13,max:15} */
 function parseWind(text) {
   const nums = String(text || "").match(/\d+/g);
   if (!nums || !nums.length) return { mid: 0, max: 0 };
   const vals = nums.map(Number);
-  const max = Math.max(...vals);
-  const mid = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
-  return { mid, max };
+  const max = Math.max.apply(null, vals);
+  let sum = 0;
+  for (const v of vals) sum += v;
+  return { mid: Math.round(sum / vals.length), max: max };
 }
 
 function round4(n) {
   return Math.round(Number(n) * 10000) / 10000;
 }
 
-function label(city, state) {
-  return `${city}, ${state}`;
-}
-
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
+function json(body, status) {
+  return new Response(JSON.stringify(body), {
+    status: status || 200,
+    headers: JSON_HEADERS,
+  });
 }
 
 /**
- * Small safety net for the towns this project is most likely to be used for,
- * so a hiccup at the geocoder does not take the whole tool down.
+ * Towns this project is most likely to be used for. Checked before any
+ * outside service, so these always resolve.
  */
 const FALLBACK = {
   "spokane,wa": [47.6588, -117.426],
   "pullman,wa": [46.7298, -117.1817],
   "seattle,wa": [47.6062, -122.3321],
+  "walla walla,wa": [46.0646, -118.343],
   "portland,or": [45.5152, -122.6784],
   "bend,or": [44.0582, -121.3153],
   "bandon,or": [43.1189, -124.4084],
@@ -212,7 +230,6 @@ const FALLBACK = {
   "omaha,ne": [41.2565, -95.9345],
   "tulsa,ok": [36.154, -95.9928],
   "albuquerque,nm": [35.0844, -106.6504],
-  "walla walla,wa": [46.0646, -118.343],
   "honolulu,hi": [21.3069, -157.8583],
   "boston,ma": [42.3601, -71.0589],
   "new york,ny": [40.7128, -74.006],
