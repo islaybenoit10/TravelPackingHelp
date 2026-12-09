@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travel Packing Help — tournament packing built for the forecast</title>
+<style>
+  :root{
+    --mint:#eaf6ee;
+    --mint-2:#d6ecdd;
+    --fairway:#3f8f63;
+    --fairway-2:#5faa7e;
+    --accent:#f2d388;
+    --accent-2:#f7e6b0;
+    --sky:#cfe4f2;
+    --sky-2:#a8cde8;
+    --ink:#26453a;
+    --muted:#6b897c;
+    --line:#dbeade;
+    --card:#ffffff;
+    --bg:#f7fbf7;
+    --wind:#4a86a8;
+    --rain:#5a8fb5;
+    --heat:#d9964f;
+    --cold:#6f9dc4;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    line-height:1.6;
+    font-size:17px;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 26px;}
+
+  header{
+    background:linear-gradient(150deg,var(--mint-2) 0%,var(--mint) 45%,var(--sky) 100%);
+    color:var(--ink);
+    padding:62px 0 54px;
+  }
+  header .kicker{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:.7rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:#4a8a68;
+    margin:0 0 14px;
+    font-weight:700;
+  }
+  header h1{
+    margin:0 0 12px;
+    font-size:2.5rem;
+    line-height:1.15;
+    letter-spacing:-.02em;
+    font-weight:600;
+  }
+  header p.lede{
+    margin:0;
+    font-size:1.1rem;
+    color:#4e7365;
+    max-width:38em;
+  }
+
+  section{padding:52px 0;border-bottom:1px solid var(--line);}
+  section:last-of-type{border-bottom:none;}
+  h2{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:.72rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:#3f8f63;
+    font-weight:700;
+    margin:0 0 22px;
+  }
+  h2 .num{
+    display:inline-block;
+    width:1.6em;height:1.6em;line-height:1.6em;
+    text-align:center;
+    border-radius:50%;
+    background:var(--fairway-2);
+    color:#fff;
+    font-size:.9em;
+    margin-right:10px;
+    letter-spacing:0;
+  }
+
+  .lines{margin:0;padding:0;list-style:none;}
+  .lines li{
+    display:grid;
+    grid-template-columns:170px 1fr;
+    gap:10px 22px;
+    padding:16px 0;
+    border-top:1px solid var(--line);
+    align-items:baseline;
+  }
+  .lines li:first-child{border-top:none;}
+  .lines .lbl{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:.72rem;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    font-weight:600;
+    padding-top:5px;
+  }
+  .lines .val{font-size:1.06rem;}
+
+  form{display:grid;gap:22px;}
+  .field{display:grid;gap:8px;}
+  label{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-weight:600;
+    font-size:.9rem;
+  }
+  .sub{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:.8rem;
+    color:var(--muted);
+    font-weight:400;
+  }
+  input,select{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:1rem;
+    padding:13px 14px;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    background:#fff;
+    color:var(--ink);
+    width:100%;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input:focus,select:focus{
+    outline:none;
+    border-color:var(--fairway-2);
+    box-shadow:0 0 0 3px rgba(95,170,126,.22);
+  }
+  .city-row{display:grid;grid-template-columns:2fr 1fr;gap:14px;}
+  .rounds{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  button{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:1rem;
+    font-weight:600;
+    background:var(--fairway);
+    color:#fff;
+    border:0;
+    padding:15px 30px;
+    box-shadow:0 2px 0 #327352;
+    border-radius:12px;
+    cursor:pointer;
+    justify-self:start;
+    transition:background .15s, transform .05s;
+  }
+  button:hover{background:var(--fairway-2);}
+  button:active{transform:translateY(1px);}
+  button:disabled{opacity:.55;cursor:progress;}
+
+  .status{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:.92rem;
+    color:var(--muted);
+    margin:0;
+  }
+  .status.error{color:#c0693a;font-weight:500;}
+
+  #forecast{margin-top:12px;}
+  .fc-head{
+    display:flex;justify-content:space-between;align-items:baseline;
+    flex-wrap:wrap;gap:8px;
+    margin-bottom:16px;
+  }
+  .fc-place{
+    font-size:1.35rem;
+    font-weight:600;
+    margin:0;
+  }
+  .fc-window{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:.82rem;color:var(--muted);
+  }
+  .fc-days{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(124px,1fr));
+    gap:12px;
+    margin:0 0 8px;
+    padding:0;
+    list-style:none;
+  }
+  .fc-day{
+    background:var(--card);
+    border:1.5px solid var(--line);
+    border-radius:16px;
+    padding:15px 14px;
+  }
+  .fc-day.is-trip{border-color:var(--fairway-2);background:linear-gradient(170deg,#ffffff 0%,var(--mint) 100%);}
+  .fc-day .dow{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;margin:0 0 8px;
+  }
+  .fc-day .temp{font-size:1.5rem;font-weight:600;line-height:1;margin:0 0 4px;}
+  .fc-day .temp .lo{font-size:.85rem;color:var(--muted);font-weight:400;}
+  .fc-day .short{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:.78rem;color:var(--muted);margin:8px 0 0;min-height:2.4em;
+  }
+  .fc-day .bits{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:.72rem;
+  }
+  .chip{
+    display:inline-block;padding:3px 8px;border-radius:6px;
+    background:var(--mint);color:#4e7365;font-weight:600;
+  }
+  .chip.wind{background:var(--sky);color:var(--wind);}
+  .chip.rain{background:#e2eef7;color:var(--rain);}
+  .fc-note{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:.84rem;color:#4e7365;
+    border-left:4px solid var(--accent);
+    background:var(--mint);
+    border-radius:0 10px 10px 0;
+    padding:12px 16px;
+    margin:18px 0 0;
+  }
+
+  #packing{margin-top:44px;}
+  .cat{
+    background:var(--card);
+    border:1.5px solid var(--line);
+    border-radius:16px;
+    padding:22px 24px;
+    margin-bottom:16px;
+  }
+  .cat h3{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+    color:#3f8f63;font-weight:700;
+    margin:0 0 14px;
+    padding-bottom:9px;
+    border-bottom:1px solid var(--line);
+  }
+  .cat ul{margin:0;padding:0;list-style:none;}
+  .cat li{
+    display:grid;
+    grid-template-columns:20px 1fr;
+    gap:12px;
+    padding:7px 0;
+    font-size:1rem;
+    align-items:start;
+  }
+  .cat li .box{
+    width:17px;height:17px;border:1.5px solid #b8d6c3;border-radius:5px;
+    margin-top:5px;
+  }
+  .cat .why{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:.78rem;
+    color:var(--muted);
+    display:block;
+    margin-top:2px;
+  }
+  .tag{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    display:inline-block;
+    font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    padding:3px 8px;border-radius:6px;
+    margin-left:8px;vertical-align:1px;
+  }
+  .tag.wind{background:var(--sky);color:#3a7396;}
+  .tag.rain{background:#e2eef7;color:#3f7ba3;}
+  .tag.heat{background:var(--accent-2);color:#a8722c;}
+  .tag.cold{background:#e4eef8;color:#4a7ba6;}
+  .tag.contrast{background:var(--accent);color:#7d5f16;}
+  .tag.round{background:var(--mint);color:#37805a;}
+  .tag.maybe{background:#f2f2ec;color:#7d8a7c;}
+
+  .list-note{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:.86rem;color:var(--muted);
+    margin:0 0 20px;
+  }
+
+  .did p{margin:0 0 16px;}
+  .did strong{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:.84rem;letter-spacing:.04em;text-transform:uppercase;
+    color:#3f8f63;display:block;margin-bottom:4px;
+  }
+  .did .placeholder{color:var(--muted);font-style:italic;}
+
+  footer{
+    background:var(--mint-2);
+    color:#4e7365;
+    padding:34px 0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    font-size:.86rem;
+  }
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+  footer strong{color:var(--ink);font-size:1rem;}
+
+  @media (max-width:620px){
+    body{font-size:16px;}
+    header h1{font-size:1.85rem;}
+    .wrap{padding:0 18px;}
+    .lines li{grid-template-columns:1fr;gap:2px;}
+    .lines .lbl{padding-top:0;}
+    .city-row,.rounds{grid-template-columns:1fr;}
+    section{padding:40px 0;}
+    .cat{padding:18px 16px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="kicker">BMIS 235 &middot; Final Project</p>
+    <h1>Pack for the course you'll play,<br>not the weather you'll leave.</h1>
+    <p class="lede">Enter the tournament city and how many rounds you're playing. You get the seven-day forecast and a packing list built from it.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <h2>The problem</h2>
+    <ul class="lines">
+      <li>
+        <span class="lbl">The problem</span>
+        <span class="val">College golfers pack for the weather at home, not at the tournament, and forget what the trip actually requires.</span>
+      </li>
+      <li>
+        <span class="lbl">How I found it</span>
+        <span class="val">Golfers I play with in Spokane showed up to tournaments in Arizona without sunscreen and without a second water bottle, because they packed in 38-degree weather and assumed the trip would feel the same.</span>
+      </li>
+      <li>
+        <span class="lbl">What &ldquo;fixed&rdquo; looks like</span>
+        <span class="val">A golfer enters the tournament city before they pack, sees the forecast, gets a list built for those conditions, and arrives without forgetting anything they would normally forget.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span>The trip</h2>
+    <form id="trip-form">
+      <div class="field">
+        <label for="city">Tournament city</label>
+        <div class="city-row">
+          <input id="city" type="text" placeholder="Spokane" autocomplete="off" spellcheck="false">
+          <input id="state" type="text" placeholder="WA" maxlength="2" autocomplete="off" spellcheck="false" aria-label="State">
+        </div>
+        <span class="sub">Any US city or town. Spokane, Tempe, Missoula, Coeur d'Alene &mdash; misspellings are fine.</span>
+      </div>
+
+      <div class="field">
+        <label>Rounds on the trip</label>
+        <div class="rounds">
+          <div>
+            <input id="practice" type="number" min="0" max="5" value="1" aria-label="Practice rounds">
+            <span class="sub">Practice rounds</span>
+          </div>
+          <div>
+            <input id="tournament" type="number" min="0" max="5" value="3" aria-label="Tournament rounds">
+            <span class="sub">Tournament rounds</span>
+          </div>
+        </div>
+        <span class="sub">Travel days are two &mdash; one out, one back &mdash; and the team issues the travel outfit, so nothing extra is generated for them.</span>
+      </div>
+
+      <button type="submit" id="go">Get my forecast and list</button>
+      <p class="status" id="status" hidden></p>
+    </form>
+  </section>
+
+  <section id="results" hidden>
+    <h2><span class="num">2</span>The forecast</h2>
+    <div id="forecast"></div>
+  </section>
+
+  <section id="list-section" hidden>
+    <h2><span class="num">3</span>What to pack</h2>
+    <div id="packing"></div>
+  </section>
+
+  <section class="did">
+    <h2>Did it work?</h2>
+    <p><strong>How it was used, and by whom</strong><span class="placeholder">Replace with what actually happened &mdash; who you handed it to and which trip they were packing for.</span></p>
+    <p><strong>Did it fix the problem? How I know</strong><span class="placeholder">Replace with what they told you afterwards, or what you watched them pack that they would have missed.</span></p>
+    <p><strong>What I changed after testing</strong><span class="placeholder">Replace with the one change you made because of what you learned.</span></p>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <span><strong>Your Name</strong><br>BMIS 235 &middot; Professor Correia</span>
+    <span>Weather from the National Weather Service.<br>Built with Claude Code, GitHub and Cloudflare.</span>
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Where the forecast comes from.
+   Replace WORKER_URL if you redeploy the worker under a new name.
+------------------------------------------------------------------ */
+const WORKER_URL = "https://travelpackinghelp.ibenoit.workers.dev/";
+
+/* ------------------------------------------------------------------
+   Packing rules
+------------------------------------------------------------------ */
+
+const BASE_GEAR = [
+  "Golf clubs, full set with headcovers",
+  "Tees, ball markers, divot tool",
+  "Scorecard holder or yardage book",
+  "Rangefinder or GPS watch",
+  "Rangefinder batteries or charging cable",
+  "Rain hood for the bag",
+  "Sun hat or visor",
+  "Sunglasses"
+];
+
+const TRAVEL = [
+  "Phone charger and spare cable",
+  "Portable battery pack",
+  "Toiletries bag",
+  "Any medication you take",
+  "Cash and student ID",
+  "Snacks for the drive or flight",
+  "Team playbook or yardage notes"
+];
+
+const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+function dowOf(dateStr) {
+  const d = new Date(dateStr + "T12:00:00");
+  return isNaN(d) ? "" : DAY_NAMES[d.getDay()];
+}
+
+function shortDay(dateStr) {
+  const d = new Date(dateStr + "T12:00:00");
+  return isNaN(d) ? dateStr : DAY_NAMES[d.getDay()].slice(0, 3);
+}
+
+/* Collapse the NWS day/night periods into one row per calendar day. */
+function collapseDays(periods) {
+  const byDate = {};
+  const order = [];
+  periods.forEach(function (p) {
+    if (!byDate[p.date]) {
+      byDate[p.date] = { date: p.date, high: null, low: null, wind: 0, gust: 0, rain: 0, short: "" };
+      order.push(p.date);
+    }
+    const d = byDate[p.date];
+    if (p.isDaytime) {
+      d.high = p.high;
+      d.wind = Math.max(d.wind, p.wind);
+      d.gust = Math.max(d.gust, p.gust);
+      d.rain = Math.max(d.rain, p.rainChance);
+      if (p.short) d.short = p.short;
+    } else {
+      d.low = p.low;
+      d.wind = Math.max(d.wind, p.wind);
+      d.gust = Math.max(d.gust, p.gust);
+      d.rain = Math.max(d.rain, p.rainChance);
+    }
+  });
+  return order.map(function (k) { return byDate[k]; });
+}
+
+function buildList(days, practice, tournament) {
+  const rounds = practice + tournament;
+  const list = {};
+  ["Golf bag","Wearing each day","Layers","Sun and heat","Rain","Course notes","Travel and extras"]
+    .forEach(function (k) { list[k] = []; });
+
+  const add = function (cat, item, tag, why) {
+    list[cat].push({ item: item, tag: tag || null, why: why || null });
+  };
+
+  // ---- always ----
+  BASE_GEAR.forEach(function (i) { add("Golf bag", i); });
+  add("Golf bag", tournament + " tournament " + (tournament === 1 ? "shirt" : "shirts") + " (team uniform)", "Round", tournament + " tournament rounds");
+  if (practice > 0) add("Golf bag", practice + " practice-round " + (practice === 1 ? "shirt" : "shirts"), "Round", practice + " practice rounds");
+  add("Golf bag", (rounds + 1) + " gloves \u2014 one per round plus a spare", "Round", "One per round, plus a spare");
+  add("Golf bag", (rounds + 1) + " pairs of socks", "Round", rounds + " rounds plus travel");
+  add("Golf bag", tournament >= 3 ? "2 dozen balls \u2014 you cannot restock mid-round" : "1 dozen balls",
+      "Round", tournament >= 3 ? "Long tournament, no chance to buy more" : null);
+
+  add("Wearing each day", "Shorts or pants, belt", null, null);
+  add("Wearing each day", "Athletic shoes or slides for the clubhouse", null, null);
+
+  // ---- weather across the trip window ----
+  const lows = days.map(function (d) { return d.low === null ? 60 : d.low; });
+  const highs = days.map(function (d) { return d.high === null ? 70 : d.high; });
+  const minLow = Math.min.apply(null, lows);
+  const maxHigh = Math.max.apply(null, highs);
+
+  const coldDays = days.filter(function (d) { return d.low !== null && d.low < 45; });
+  const veryColdDays = days.filter(function (d) { return d.low !== null && d.low < 35; });
+  const windyDays = days.filter(function (d) { return d.gust >= 20; });
+  const veryWindyDays = days.filter(function (d) { return d.gust >= 28; });
+  const wetDays = days.filter(function (d) { return d.rain >= 40; });
+  const hotDays = days.filter(function (d) { return d.high !== null && d.high >= 85; });
+  const veryHotDays = days.filter(function (d) { return d.high !== null && d.high >= 95; });
+
+  // Name the days rather than counting them: "Tue and Thu", not "2 days".
+  const dayLabel = function (arr) {
+    const names = arr.map(function (d) { return shortDay(d.date); });
+    if (names.length === 1) return names[0];
+    if (names.length === 2) return names[0] + " and " + names[1];
+    if (names.length === 3) return names[0] + ", " + names[1] + " and " + names[2];
+    return names.slice(0, 2).join(", ") + " and " + (names.length - 2) + " more";
+  };
+
+  const plural = function (arr, one, many) {
+    return arr.length === 1 ? one : many;
+  };
+
+  // layers
+  if (coldDays.length) {
+    add("Layers", "Long-sleeve base layer \u2014 one per round",
+        "Cold", dayLabel(coldDays) + " " + plural(coldDays, "morning", "mornings") + " below 45\u00b0");
+    add("Layers", "Quarter-zip or pullover \u2014 one per round",
+        "Cold", "Mornings start near " + minLow + "\u00b0");
+  }
+  if (veryColdDays.length) {
+    add("Layers", "Insulated vest or jacket", "Cold", dayLabel(veryColdDays) + " dips below 35\u00b0");
+    add("Layers", "Long pants, not shorts", "Cold", "Coldest morning is " + minLow + "\u00b0");
+  }
+  if (days.some(function (d) { return d.low !== null && d.low < 30; })) {
+    add("Layers", "Warm hat or beanie, and hand warmers", "Cold", "Below freezing at tee time");
+    add("Layers", "Winter gloves for between shots", "Cold", null);
+  }
+
+  // heat
+  if (maxHigh >= 78) {
+    add("Sun and heat", "Sunscreen SPF 30+, a full tube", "Heat",
+        "Afternoons reach " + maxHigh + "\u00b0");
+    add("Sun and heat", "Lip balm with SPF", "Heat", null);
+  }
+  if (hotDays.length) {
+    add("Sun and heat", "Electrolyte packets \u2014 one per round", "Heat", dayLabel(hotDays) + " above 85\u00b0");
+    add("Sun and heat", "Two insulated water bottles", "Heat", "Refill at the turn");
+  }
+  if (veryHotDays.length) {
+    add("Sun and heat", "Cooling towel", "Heat", dayLabel(veryHotDays) + " above 95\u00b0");
+    add("Sun and heat", "Second shirt for " + (veryHotDays.length === 1 ? "that day" : "those days"), "Heat",
+        "You will sweat through the first");
+  }
+
+  // wind \u2014 the part that names *which* day
+  if (windyDays.length) {
+    add("Layers", "Wind shirt or a jacket you can swing in", "Wind",
+        dayLabel(windyDays) + " gusting " + Math.max.apply(null, windyDays.map(function (d) { return d.gust; })) + " mph");
+  }
+  if (veryWindyDays.length) {
+    add("Golf bag", "Extra balls \u2014 wind costs you more than you think", "Wind",
+        dayLabel(veryWindyDays) + " above 28 mph");
+    add("Course notes", "Club up and keep the ball low on " + dayLabel(veryWindyDays), "Wind",
+        "Wind changes the shot, not just the comfort");
+  }
+
+  // rain
+  if (wetDays.length) {
+    add("Rain", "Waterproof jacket and pants you can swing in", "Rain",
+        dayLabel(wetDays) + " at " + Math.max.apply(null, wetDays.map(function (d) { return d.rain; })) + "% chance");
+    add("Rain", "Rain gloves \u2014 both hands", "Rain", null);
+    add("Rain", "Umbrella and a towel for the grips", "Rain", null);
+    add("Rain", "Two spare towels minimum", "Rain", null);
+  } else if (days.some(function (d) { return d.rain >= 20; })) {
+    add("Rain", "Packable rain shell", "Maybe", "Low chance, but the trip is outdoors");
+    add("Rain", "One spare towel", null, null);
+  }
+
+  // course notes
+  if (maxHigh - minLow >= 25) {
+    add("Course notes", "Pack for both ends \u2014 mornings and afternoons differ by " + (maxHigh - minLow) + "\u00b0",
+        "Contrast", minLow + "\u00b0 to " + maxHigh + "\u00b0 across the trip");
+  }
+  if (practice > 0) {
+    add("Course notes", "Walk the practice round with the pin sheet, not your phone", "Round", null);
+  }
+
+  TRAVEL.forEach(function (i) { add("Travel and extras", i); });
+
+  return { list: list, stats: {
+    minLow: minLow, maxHigh: maxHigh, rounds: rounds,
+    windy: windyDays.length, wet: wetDays.length, hot: hotDays.length, cold: coldDays.length
+  }};
+}
+
+/* ------------------------------------------------------------------
+   Render
+------------------------------------------------------------------ */
+
+function renderForecast(place, days, tripDays) {
+  const el = document.getElementById("forecast");
+  let html = '<div class="fc-head"><p class="fc-place">' + place + '</p>'
+    + '<span class="fc-window">Next ' + days.length + ' days &middot; '
+    + Math.min(days.length, tripDays) + ' inside your trip window</span></div>';
+  html += '<ul class="fc-days">';
+  days.forEach(function (d) {
+    const inTrip = days.indexOf(d) < tripDays;
+    html += '<li class="fc-day' + (inTrip ? ' is-trip' : '') + '">'
+      + '<p class="dow">' + dowOf(d.date) + '</p>'
+      + '<p class="temp">' + (d.high === null ? '\u2014' : d.high + '\u00b0')
+      + (d.low === null ? '' : ' <span class="lo">/ ' + d.low + '\u00b0</span>') + '</p>'
+      + '<p class="short">' + (d.short || '') + '</p>'
+      + '<div class="bits">'
+      + '<span class="chip' + (d.gust >= 20 ? ' wind' : '') + '">' + d.wind + ' mph</span>'
+      + '<span class="chip' + (d.rain >= 40 ? ' rain' : '') + '">' + d.rain + '% rain</span>'
+      + '</div></li>';
+  });
+  html += '</ul>';
+
+  // the line that explains which single day drives the gear
+  const notes = [];
+  const windy = days.filter(function (d) { return d.gust >= 20; });
+  const wet = days.filter(function (d) { return d.rain >= 40; });
+  if (windy.length === 1) {
+    notes.push("Only " + dowOf(windy[0].date) + " is windy \u2014 " + windy[0].gust
+      + " mph gusts \u2014 so the wind gear on your list is for that day alone.");
+  }
+  if (wet.length === 1) {
+    notes.push("Rain is concentrated on " + dowOf(wet[0].date) + " at " + wet[0].rain + "%.");
+  }
+  if (!notes.length && windy.length) {
+    notes.push(windy.length + " windy days in the window, so the wind gear covers the whole trip.");
+  }
+  if (notes.length) html += '<p class="fc-note">' + notes.join(" ") + '</p>';
+
+  el.innerHTML = html;
+}
+
+function renderList(packed) {
+  const el = document.getElementById("packing");
+  const s = packed.stats;
+  let html = '<p class="list-note">Built for ' + s.rounds + ' round' + (s.rounds === 1 ? '' : 's')
+    + ', mornings near ' + s.minLow + '\u00b0 and afternoons to ' + s.maxHigh + '\u00b0. '
+    + 'Items tagged with a day are conditional \u2014 the tag names the day that causes them.</p>';
+
+  Object.keys(packed.list).forEach(function (cat) {
+    const items = packed.list[cat];
+    if (!items.length) return;
+    html += '<div class="cat"><h3>' + cat + '</h3><ul>';
+    items.forEach(function (e) {
+      html += '<li><span class="box"></span><span>' + e.item
+        + (e.tag ? '<span class="tag ' + e.tag.toLowerCase() + '">' + e.tag + '</span>' : '')
+        + (e.why ? '<span class="why">' + e.why + '</span>' : '')
+        + '</span></li>';
+    });
+    html += '</ul></div>';
+  });
+
+  el.innerHTML = html;
+}
+
+/* ------------------------------------------------------------------
+   Wiring
+------------------------------------------------------------------ */
+
+const form = document.getElementById("trip-form");
+const statusEl = document.getElementById("status");
+const goBtn = document.getElementById("go");
+
+function setStatus(msg, isError) {
+  statusEl.textContent = msg;
+  statusEl.className = "status" + (isError ? " error" : "");
+  statusEl.hidden = false;
+}
+
+form.addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const city = document.getElementById("city").value.trim();
+  const state = document.getElementById("state").value.trim();
+  let practice = parseInt(document.getElementById("practice").value, 10);
+  let tournament = parseInt(document.getElementById("tournament").value, 10);
+  if (isNaN(practice)) practice = 0;
+  if (isNaN(tournament)) tournament = 0;
+
+  if (!city || !state) {
+    setStatus("Enter a city and a state.", true);
+    return;
+  }
+  if (practice + tournament < 1) {
+    setStatus("Add at least one round.", true);
+    return;
+  }
+
+  goBtn.disabled = true;
+  setStatus("Fetching the forecast for " + city + ", " + state.toUpperCase() + "\u2026", false);
+
+  try {
+    const res = await fetch(WORKER_URL + "?city=" + encodeURIComponent(city)
+      + "&state=" + encodeURIComponent(state));
+    const data = await res.json();
+
+    if (data.error) {
+      setStatus(data.error, true);
+      goBtn.disabled = false;
+      return;
+    }
+
+    const days = collapseDays(data.days);
+    if (!days.length) {
+      setStatus("No forecast came back for that location.", true);
+      goBtn.disabled = false;
+      return;
+    }
+
+    const tripDays = Math.min(7, practice + tournament + 2);
+    renderForecast(data.place, days, tripDays);
+    renderList(buildList(days.slice(0, tripDays), practice, tournament));
+
+    document.getElementById("results").hidden = false;
+    document.getElementById("list-section").hidden = false;
+    statusEl.hidden = true;
+    document.getElementById("results").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    setStatus("I could not reach the forecast service. Check your connection and try again.", true);
+  }
+  goBtn.disabled = false;
+});
+</script>
+
+</body>
+</html>
