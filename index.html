@@ -405,13 +405,11 @@
 /* ------------------------------------------------------------------
    Where the forecast comes from.
 
-   The page and the forecast live at the same address, so an empty prefix
-   means "ask the same site I was served from". The full URL is kept as a
-   fallback for when the page is opened from somewhere else — a preview
-   link, or a file opened locally.
+   The forecast is served by the Cloudflare worker; this page is served by
+   Pages. They are two different addresses, so the page asks the worker
+   directly rather than asking the site it happens to be served from.
 ------------------------------------------------------------------ */
-const WORKER_URL = "";
-const WORKER_FALLBACK = "https://travelpackinghelp.ibenoit.workers.dev/";
+const WORKER_URL = "https://travelpackinghelp.ibenoit.workers.dev/";
 
 /* ------------------------------------------------------------------
    Packing rules
@@ -701,15 +699,8 @@ form.addEventListener("submit", async function (e) {
 
   try {
     const query = "?city=" + encodeURIComponent(city) + "&state=" + encodeURIComponent(state);
-    let res = await fetch(WORKER_URL + query);
-    let data = await res.json();
-
-    // If the page is served from somewhere that is not the worker, the
-    // relative call comes back empty. Ask the worker's own address instead.
-    if (data && data.error && /send both a city and a state/i.test(data.error)) {
-      res = await fetch(WORKER_FALLBACK + query);
-      data = await res.json();
-    }
+    const res = await fetch(WORKER_URL + query);
+    const data = await res.json();
 
     if (data.error) {
       setStatus(data.error, true);
