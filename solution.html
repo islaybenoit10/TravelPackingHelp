@@ -5,99 +5,164 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The solution — Travel Packing Help</title>
 <style>
-  :root{--ink:#26453a;--grey:#6b897c;--cream:#f7fbf7;--rail:#e3f0e7;}
+  :root{
+    --ink:#26453a;
+    --grey:#6b897c;
+    --line:#dbeade;
+    --cream:#f7fbf7;
+    --rail:#e3f0e7;
+    --green:#3f8f63;
+    --green2:#5faa7e;
+    --sky:#cfe4f2;
+    --sky2:#a8cde8;
+    --s1:8px;  --s2:16px; --s3:24px; --s4:40px; --s5:56px;
+    --radius:14px;
+    --t1:clamp(2.1rem,4.6vw,3.4rem);
+    --t2:1.5rem;
+    --t3:1.05rem;
+    --t4:.92rem;
+  }
   *{box-sizing:border-box;}
   html{-webkit-text-size-adjust:100%;}
-  body{margin:0;background:var(--cream);color:var(--ink);
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
     font-family:"Helvetica Neue",Helvetica,Arial,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    font-size:17px;line-height:1.45;border-left:62px solid var(--rail);}
-  .page{max-width:1180px;padding:54px 56px 70px 44px;margin:0 auto;}
-  .head{display:flex;justify-content:space-between;align-items:baseline;gap:24px;
-    padding-bottom:20px;border-bottom:3px solid #3f8f63;flex-wrap:wrap;}
-  .head h1{margin:0;font-size:clamp(2.1rem,4.6vw,3.4rem);font-weight:800;letter-spacing:-.02em;line-height:1;}
-  .head .meta{font-size:1.02rem;color:#6b897c;white-space:nowrap;}
+    font-size:17px;
+    line-height:1.5;
+    border-left:62px solid var(--rail);
+  }
+  .page{max-width:1120px;padding:var(--s5) var(--s4) calc(var(--s5) + var(--s3)) 48px;margin:0 auto;}
+
+  .head{
+    display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);
+    padding-bottom:var(--s2);border-bottom:3px solid var(--green);flex-wrap:wrap;
+  }
+  .head h1{margin:0;font-size:var(--t1);font-weight:800;letter-spacing:-.025em;line-height:1.02;}
+  .head .meta{font-size:var(--t4);color:var(--grey);white-space:nowrap;}
   .head .meta strong{color:var(--ink);font-weight:700;}
-  .lede{margin:34px 0 0;font-size:1.16rem;max-width:56ch;color:#3a5a4a;}
-  .lede em{color:#6b897c;display:block;margin-top:6px;font-style:italic;}
-  .trip-form{display:grid;gap:16px;background:#fff;border:1.5px solid #dbeade;
-    border-radius:16px;padding:26px 28px;margin-top:30px;max-width:760px;}
-  .trip-form .row{display:grid;gap:7px;}
-  .trip-form label{font-weight:700;font-size:.95rem;}
-  .trip-form .two{display:grid;grid-template-columns:2fr 1fr;gap:14px;}
-  .trip-form .rounds{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-  .trip-form .sub{font-size:.84rem;color:var(--grey);}
-  input{font:inherit;padding:13px 14px;border:1.5px solid #cfe4d8;
-    border-radius:10px;background:#fff;width:100%;color:var(--ink);}
-  input:focus{outline:none;border-color:#5faa7e;box-shadow:0 0 0 3px rgba(95,170,126,.22);}
-  button{font:inherit;font-weight:700;background:#3f8f63;color:#fff;
-    border:0;border-radius:11px;padding:15px 28px;cursor:pointer;justify-self:start;}
-  button:hover{background:#5faa7e;}
-  button:disabled{opacity:.55;}
-  .status{font-size:.95rem;margin:0;color:var(--grey);}
+
+  .lede{margin:var(--s4) 0 0;font-size:1.14rem;max-width:54ch;color:#3a5a4a;}
+  .lede em{color:var(--grey);display:block;margin-top:var(--s1);font-style:italic;}
+
+  .trip-form{
+    display:grid;gap:var(--s4);background:#fff;border:1.5px solid var(--line);
+    border-radius:var(--radius);padding:var(--s4);margin-top:var(--s4);max-width:720px;
+  }
+  .trip-form .row{display:grid;gap:var(--s1);}
+  .trip-form label{font-weight:700;font-size:var(--t4);letter-spacing:.01em;}
+  .trip-form .two{display:grid;grid-template-columns:2fr 1fr;gap:var(--s2);}
+  .trip-form .rounds{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);}
+  .trip-form .sub{font-size:.85rem;color:var(--grey);line-height:1.4;}
+  input{
+    font:inherit;padding:14px 16px;border:1.5px solid var(--line);
+    border-radius:10px;background:#fff;width:100%;color:var(--ink);min-height:50px;
+  }
+  input:focus{outline:none;border-color:var(--green2);box-shadow:0 0 0 3px rgba(95,170,126,.22);}
+  button{
+    font:inherit;font-weight:700;background:var(--green);color:#fff;
+    border:0;border-radius:10px;padding:15px 28px;min-height:50px;cursor:pointer;justify-self:start;
+    transition:background .12s ease;
+  }
+  button:hover{background:var(--green2);}
+  button:disabled{opacity:.55;cursor:progress;}
+  .status{font-size:var(--t4);margin:0;color:var(--grey);}
   .status.error{color:#c0693a;font-weight:600;}
-  #fc-section{margin-top:52px;}
+
+  #fc-section{margin-top:var(--s5);}
   #fc-section[hidden]{display:none;}
-  .fc-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:16px;}
-  .fc-head h3{margin:0;font-size:1.4rem;font-weight:800;}
-  .fc-head span{font-size:.9rem;color:var(--grey);}
-  .fc-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
-    gap:12px;list-style:none;margin:0;padding:0;}
-  .fc-day{background:#fff;border:1.5px solid #dbeade;border-radius:14px;padding:14px;}
-  .fc-day.in-trip{border-color:#5faa7e;background:linear-gradient(170deg,#ffffff 0%,#eaf6ee 100%);}
-  .fc-day .dow{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--grey);margin:0 0 7px;}
-  .fc-day .temp{font-size:1.45rem;font-weight:800;margin:0 0 3px;line-height:1;}
+  .fc-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);flex-wrap:wrap;margin-bottom:var(--s2);}
+  .fc-head h3{margin:0;font-size:var(--t2);font-weight:800;letter-spacing:-.015em;}
+  .fc-head span{font-size:var(--t4);color:var(--grey);}
+  .fc-days{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));
+    gap:var(--s2);list-style:none;margin:0;padding:0;
+  }
+  .fc-day{background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:var(--s2);}
+  .fc-day.in-trip{border-color:var(--green2);background:linear-gradient(170deg,#ffffff 0%,#eaf6ee 100%);}
+  .fc-day .dow{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--grey);margin:0 0 var(--s1);}
+  .fc-day .temp{font-size:1.4rem;font-weight:800;margin:0 0 4px;line-height:1;letter-spacing:-.01em;}
   .fc-day .temp .lo{font-size:.85rem;font-weight:400;color:var(--grey);}
-  .fc-day .short{font-size:.78rem;color:var(--grey);margin:8px 0 0;min-height:2.3em;}
-  .fc-day .bits{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;font-size:.72rem;font-weight:700;}
+  .fc-day .short{font-size:.78rem;color:var(--grey);margin:var(--s1) 0 0;min-height:2.3em;line-height:1.35;}
+  .fc-day .bits{display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--s1);font-size:.72rem;font-weight:700;}
   .chip{background:#eaf6ee;color:#4e7365;padding:3px 8px;border-radius:6px;}
-  .chip.wind{background:#cfe4f2;color:#3a7396;}
+  .chip.wind{background:var(--sky);color:#3a7396;}
   .chip.rain{background:#dcebf7;color:#3f7ba3;}
-  #tabs-section{margin-top:54px;}
+
+  #tabs-section{margin-top:var(--s5);}
   #tabs-section[hidden]{display:none;}
-  .tabs h3{margin:0 0 6px;font-size:1.4rem;font-weight:800;}
-  .tabs .sub{color:var(--grey);font-size:.95rem;margin:0 0 20px;}
-  .picks{display:flex;gap:14px;flex-wrap:wrap;}
-  .pick{font:inherit;font-weight:800;font-size:1.05rem;padding:16px 34px;border-radius:12px;
-    border:2.5px solid #3f8f63;background:#fff;color:#3f8f63;cursor:pointer;transition:all .12s ease;}
+  .tabs h3{margin:0 0 var(--s1);font-size:var(--t2);font-weight:800;letter-spacing:-.015em;}
+  .tabs .sub{color:var(--grey);font-size:var(--t4);margin:0 0 var(--s3);}
+  .picks{display:flex;gap:var(--s2);flex-wrap:wrap;}
+  .pick{
+    font:inherit;font-weight:800;font-size:var(--t3);
+    padding:16px 34px;border-radius:12px;
+    border:2.5px solid var(--green);background:#fff;color:var(--green);
+    cursor:pointer;transition:all .12s ease;
+  }
   .pick:hover{background:#eaf6ee;}
-  .pick.hot.on{background:linear-gradient(150deg,#3f8f63,#5faa7e);border-color:#5faa7e;color:#fff;}
-  .pick.cold.on{background:#cfe4f2;border-color:#a8cde8;color:#26453a;}
+  .pick.hot.on{background:linear-gradient(150deg,#3f8f63,#5faa7e);border-color:var(--green2);color:#fff;}
+  .pick.cold.on{background:var(--sky);border-color:var(--sky2);color:#26453a;}
   .pick.windy.on{background:#f2d388;border-color:#f2d388;color:#5d4a12;}
   .pick.on:hover{filter:brightness(1.06);}
-  .pick-note{font-size:.9rem;color:var(--grey);margin:16px 0 0;}
-  #list-wrap{margin-top:38px;}
-  .list-block{background:#fff;border:1.5px solid #dbeade;border-radius:16px;
-    padding:26px 30px 30px;margin-bottom:20px;}
-  .list-block h4{margin:0 0 4px;font-size:1.3rem;font-weight:800;}
-  .list-block .count{font-size:.88rem;color:var(--grey);margin:0 0 18px;font-weight:600;}
-  .list-block h5{margin:22px 0 10px;font-size:.76rem;letter-spacing:.13em;
-    text-transform:uppercase;color:#3f8f63;font-weight:800;}
-  .list-block h5:first-of-type{margin-top:6px;}
+  .pick-note{font-size:var(--t4);color:var(--grey);margin:var(--s2) 0 0;}
+
+  #list-wrap{margin-top:var(--s4);}
+  .list-block{
+    background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:var(--s4);margin-bottom:var(--s3);
+  }
+  .list-block h4{margin:0 0 4px;font-size:var(--t2);font-weight:800;letter-spacing:-.015em;}
+  .list-block .count{font-size:.88rem;color:var(--grey);margin:0 0 var(--s3);font-weight:600;}
+  .list-block h5{
+    margin:var(--s3) 0 var(--s1);font-size:.75rem;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--green);font-weight:800;
+  }
+  .list-block h5:first-of-type{margin-top:var(--s1);}
   .check{list-style:none;margin:0;padding:0;}
   .check li{border-top:1px solid #e3efe7;padding:2px 0;}
   .check li:first-child{border-top:none;}
-  .check label{display:flex;align-items:flex-start;gap:13px;
-    padding:10px 4px;cursor:pointer;font-size:1.04rem;border-radius:8px;}
+  .check label{
+    display:flex;align-items:flex-start;gap:var(--s2);
+    padding:10px 4px;cursor:pointer;font-size:var(--t3);border-radius:8px;
+  }
   .check label:hover{background:#f2f9f4;}
-  .check input{appearance:none;-webkit-appearance:none;width:21px;height:21px;flex:0 0 21px;
-    border:2px solid #b8d6c3;border-radius:6px;margin:1px 0 0;background:#fff;cursor:pointer;position:relative;}
-  .check input:checked{background:#3f8f63;border-color:#3f8f63;}
-  .check input:checked::after{content:"";position:absolute;left:6px;top:2px;
-    width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);}
+  .check input{
+    appearance:none;-webkit-appearance:none;
+    width:21px;height:21px;flex:0 0 21px;
+    border:2px solid #b8d6c3;border-radius:6px;
+    margin:2px 0 0;background:#fff;cursor:pointer;position:relative;
+  }
+  .check input:checked{background:var(--green);border-color:var(--green);}
+  .check input:checked::after{
+    content:"";position:absolute;left:6px;top:2px;
+    width:5px;height:10px;border:solid #fff;
+    border-width:0 2.5px 2.5px 0;transform:rotate(45deg);
+  }
   .check input:checked + span{text-decoration:line-through;color:#8fa79a;}
   .check li.nested{border-top:none;padding:0;}
-  .check ul.sub{margin:0 0 6px 34px;padding:0 0 0 14px;list-style:none;border-left:2px solid #dbeade;}
+  .check ul.sub{
+    margin:0 0 6px 36px;padding:0 0 0 var(--s2);list-style:none;
+    border-left:2px solid var(--line);
+  }
   .check ul.sub li{border-top:none;}
   .check li.parent > label > span{font-weight:700;}
-  .empty{color:var(--grey);font-style:italic;font-size:1rem;margin:0;}
-  .back{display:inline-block;margin-top:46px;background:#3f8f63;color:#fff;
-    text-decoration:none;font-weight:700;font-size:1.06rem;padding:15px 26px;border-radius:11px;}
-  .back:hover{background:#5faa7e;}
+  .empty{color:var(--grey);font-style:italic;font-size:var(--t3);margin:0;}
+
+  .back{
+    display:inline-block;margin-top:var(--s5);background:var(--green);color:#fff;
+    text-decoration:none;font-weight:700;font-size:var(--t3);
+    padding:15px 26px;border-radius:10px;
+  }
+  .back:hover{background:var(--green2);}
+
   @media (max-width:880px){
-    body{border-left-width:34px;}
-    .page{padding:38px 26px 56px 20px;}
+    body{border-left-width:32px;}
+    .page{padding:var(--s4) 22px var(--s5) 22px;}
     .trip-form .two,.trip-form .rounds{grid-template-columns:1fr;}
-    .pick{flex:1 1 30%;padding:15px 18px;}
+    .pick{flex:1 1 30%;padding:15px 18px;font-size:1rem;}
+    .fc-days{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));}
   }
 </style>
 </head>
@@ -319,9 +384,7 @@ function wireProgress(total) {
   update();
 }
 
-/* ------------------------------------------------------------------
-   City lookup, in the browser.
------------------------------------------------------------------- */
+/* City lookup, in the browser. */
 const KNOWN = {
   "phoenix,az": [33.4484, -112.074],
   "tempe,az": [33.4255, -111.94],
@@ -359,14 +422,7 @@ async function findPlace(city, state) {
   return null;
 }
 
-/* ------------------------------------------------------------------
-   The forecast, fetched straight from the National Weather Service.
-
-   This used to go through the worker, and the worker call is what kept
-   failing. The NWS is a plain public API, so the page asks it directly.
-   The worker is kept as a second try in case the NWS ever refuses a
-   request that carries no identifying header.
------------------------------------------------------------------- */
+/* The forecast, straight from the National Weather Service. */
 async function nwsForecast(lat, lon) {
   const pointsRes = await fetch("https://api.weather.gov/points/"
     + Number(lat).toFixed(4) + "," + Number(lon).toFixed(4));
@@ -406,10 +462,10 @@ async function getForecast(city, state, spot) {
   try {
     const days = await nwsForecast(spot.lat, spot.lon);
     if (days.length) {
-      return { place: city + ", " + state.toUpperCase(), days: days, source: "nws" };
+      return { place: city + ", " + state.toUpperCase(), days: days };
     }
   } catch (e) {
-    // fall through to the worker
+    // fall through
   }
 
   const query = "?city=" + encodeURIComponent(city)
@@ -480,7 +536,6 @@ form.addEventListener("submit", async function (e) {
     }
 
     const data = await getForecast(city, state, spot);
-
     if (data.error) { setStatus(data.error, true); goBtn.disabled = false; return; }
 
     const days = collapseDays(data.days);
