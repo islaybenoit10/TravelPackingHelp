@@ -132,6 +132,13 @@
     border-width:0 2.5px 2.5px 0;transform:rotate(45deg);
   }
   .check input:checked + span{text-decoration:line-through;color:#8fa79a;}
+  .check li.nested{border-top:none;padding:0;}
+  .check ul.sub{
+    margin:0 0 6px 34px;padding:0 0 0 14px;list-style:none;
+    border-left:2px solid #dbeade;
+  }
+  .check ul.sub li{border-top:none;}
+  .check li.parent > label > span{font-weight:700;}
   .empty{color:var(--grey);font-style:italic;font-size:1rem;margin:0;}
 
   .back{
@@ -222,6 +229,9 @@ const WORKER_URL = "https://travelpackinghelp.ibenoit.workers.dev/";
 
 /* ------------------------------------------------------------------
    Islay's three lists.
+
+   An item is a string, or an object { item, children } when it has
+   sub-items of its own - that is how Rain gear works.
 ------------------------------------------------------------------ */
 const LISTS = {
   hot: {
@@ -265,12 +275,11 @@ const LISTS = {
     groups: [
       { name: "Extra for wind and rain", items: [
         "Windbreaker",
-        "Gloves"
-      ]},
-      { name: "Rain gear", items: [
-        "Rain pants",
-        "Rain jacket",
-        "Rain gloves"
+        { item: "Rain gear", children: [
+          "Gloves",
+          "Rain pants",
+          "Rain jacket"
+        ]}
       ]}
     ]
   }
@@ -304,7 +313,8 @@ function renderPicks() {
     : "Nothing picked yet.";
 }
 
-/* Groups in order, each item shown once even if two lists both want it. */
+/* Groups in order, each item shown once even if two lists both want it.
+   An item with children is counted as one box plus one per child. */
 function renderList() {
   const wrap = document.getElementById("list-wrap");
   if (!picked.length) {
@@ -313,10 +323,14 @@ function renderList() {
   }
 
   const seen = {}, blocks = [];
+  const keyOf = function (it) {
+    return (typeof it === "string" ? it : it.item).toLowerCase();
+  };
+
   picked.forEach(function (key) {
     LISTS[key].groups.forEach(function (g) {
       const fresh = g.items.filter(function (it) {
-        const k = it.toLowerCase();
+        const k = keyOf(it);
         if (seen[k]) return false;
         seen[k] = true;
         return true;
@@ -326,15 +340,33 @@ function renderList() {
   });
 
   let total = 0;
-  blocks.forEach(function (b) { total += b.items.length; });
+  blocks.forEach(function (b) {
+    b.items.forEach(function (it) {
+      total += 1;
+      if (typeof it === "object" && it.children) total += it.children.length;
+    });
+  });
   const heads = picked.map(function (k) { return LISTS[k].label; }).join(" + ");
 
   let html = '<div class="list-block"><h4>Tournament packing checklist</h4>';
   html += '<p class="count" id="progress">0 of ' + total + ' packed &middot; ' + heads + '</p>';
+
+  const row = function (label, cls) {
+    return '<li' + (cls ? ' class="' + cls + '"' : '') + '><label>'
+      + '<input type="checkbox"><span>' + label + '</span></label></li>';
+  };
+
   blocks.forEach(function (b) {
     html += '<h5>' + b.heading + '</h5><ul class="check">';
-    b.items.forEach(function (item) {
-      html += '<li><label><input type="checkbox"><span>' + item + '</span></label></li>';
+    b.items.forEach(function (it) {
+      if (typeof it === "object" && it.children) {
+        html += row(it.item, "parent");
+        html += '<li class="nested"><ul class="check sub">';
+        it.children.forEach(function (c) { html += row(c); });
+        html += "</ul></li>";
+      } else {
+        html += row(it);
+      }
     });
     html += "</ul>";
   });
