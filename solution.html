@@ -1,1 +1,472 @@
-PLACEHOLDER_SOLUTION
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The solution — Travel Packing Help</title>
+<style>
+  :root{
+    --ink:#26453a;
+    --grey:#6b897c;
+    --cream:#f7fbf7;
+    --green:#3f8f63;
+    --green2:#5faa7e;
+    --rail:#e3f0e7;
+    --sky:#cfe4f2;
+    --sky2:#a8cde8;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:"Helvetica Neue",Helvetica,Arial,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:17px;line-height:1.45;
+    border-left:62px solid var(--rail);
+  }
+  .page{max-width:1180px;padding:54px 56px 70px 44px;margin:0 auto;}
+
+  .head{
+    display:flex;justify-content:space-between;align-items:baseline;gap:24px;
+    padding-bottom:20px;border-bottom:3px solid #3f8f63;flex-wrap:wrap;
+  }
+  .head h1{margin:0;font-size:clamp(2.1rem,4.6vw,3.4rem);font-weight:800;letter-spacing:-.02em;line-height:1;}
+  .head .meta{font-size:1.02rem;color:#6b897c;white-space:nowrap;}
+  .head .meta strong{color:var(--ink);font-weight:700;}
+
+  .lede{margin:34px 0 0;font-size:1.16rem;max-width:56ch;color:#3a5a4a;}
+  .lede em{color:#6b897c;display:block;margin-top:6px;font-style:italic;}
+
+  .trip-form{
+    display:grid;gap:16px;background:#fff;border:1.5px solid #dbeade;
+    border-radius:16px;padding:26px 28px;margin-top:30px;max-width:760px;
+  }
+  .trip-form .row{display:grid;gap:7px;}
+  .trip-form label{font-weight:700;font-size:.95rem;}
+  .trip-form .two{display:grid;grid-template-columns:2fr 1fr;gap:14px;}
+  .trip-form .rounds{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .trip-form .sub{font-size:.84rem;color:var(--grey);}
+  input{
+    font:inherit;padding:13px 14px;border:1.5px solid #cfe4d8;
+    border-radius:10px;background:#fff;width:100%;color:var(--ink);
+  }
+  input:focus{outline:none;border-color:#5faa7e;box-shadow:0 0 0 3px rgba(95,170,126,.22);}
+  button{
+    font:inherit;font-weight:700;background:#3f8f63;color:#fff;
+    border:0;border-radius:11px;padding:15px 28px;cursor:pointer;justify-self:start;
+  }
+  button:hover{background:#5faa7e;}
+  button:disabled{opacity:.55;}
+  .status{font-size:.95rem;margin:0;color:var(--grey);}
+  .status.error{color:#c0693a;font-weight:600;}
+
+  #fc-section{margin-top:52px;}
+  #fc-section[hidden]{display:none;}
+  .fc-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:16px;}
+  .fc-head h3{margin:0;font-size:1.4rem;font-weight:800;}
+  .fc-head span{font-size:.9rem;color:var(--grey);}
+  .fc-days{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+    gap:12px;list-style:none;margin:0;padding:0;
+  }
+  .fc-day{background:#fff;border:1.5px solid #dbeade;border-radius:14px;padding:14px;}
+  .fc-day.in-trip{border-color:#5faa7e;background:linear-gradient(170deg,#ffffff 0%,#eaf6ee 100%);}
+  .fc-day .dow{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--grey);margin:0 0 7px;}
+  .fc-day .temp{font-size:1.45rem;font-weight:800;margin:0 0 3px;line-height:1;}
+  .fc-day .temp .lo{font-size:.85rem;font-weight:400;color:var(--grey);}
+  .fc-day .short{font-size:.78rem;color:var(--grey);margin:8px 0 0;min-height:2.3em;}
+  .fc-day .bits{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;font-size:.72rem;font-weight:700;}
+  .chip{background:#eaf6ee;color:#4e7365;padding:3px 8px;border-radius:6px;}
+  .chip.wind{background:#cfe4f2;color:#3a7396;}
+  .chip.rain{background:#dcebf7;color:#3f7ba3;}
+
+  #tabs-section{margin-top:54px;}
+  #tabs-section[hidden]{display:none;}
+  .tabs h3{margin:0 0 6px;font-size:1.4rem;font-weight:800;}
+  .tabs .sub{color:var(--grey);font-size:.95rem;margin:0 0 20px;}
+  .picks{display:flex;gap:14px;flex-wrap:wrap;}
+  .pick{
+    font:inherit;font-weight:800;font-size:1.05rem;
+    padding:16px 34px;border-radius:12px;
+    border:2.5px solid #3f8f63;background:#fff;color:#3f8f63;
+    cursor:pointer;transition:all .12s ease;
+  }
+  .pick:hover{background:#eaf6ee;}
+  .pick.hot.on{background:linear-gradient(150deg,#3f8f63,#5faa7e);border-color:#5faa7e;color:#fff;}
+  .pick.cold.on{background:#cfe4f2;border-color:#a8cde8;color:#26453a;}
+  .pick.windy.on{background:#f2d388;border-color:#f2d388;color:#5d4a12;}
+  .pick.on:hover{filter:brightness(1.06);}
+  .pick-note{font-size:.9rem;color:var(--grey);margin:16px 0 0;}
+
+  #list-wrap{margin-top:38px;}
+  .list-block{
+    background:#fff;border:1.5px solid #dbeade;border-radius:16px;
+    padding:26px 30px 30px;margin-bottom:20px;
+  }
+  .list-block h4{margin:0 0 4px;font-size:1.3rem;font-weight:800;}
+  .list-block .count{font-size:.88rem;color:var(--grey);margin:0 0 18px;font-weight:600;}
+  .list-block h5{
+    margin:22px 0 10px;font-size:.76rem;letter-spacing:.13em;
+    text-transform:uppercase;color:#3f8f63;font-weight:800;
+  }
+  .list-block h5:first-of-type{margin-top:6px;}
+  .check{list-style:none;margin:0;padding:0;}
+  .check li{border-top:1px solid #e3efe7;padding:2px 0;}
+  .check li:first-child{border-top:none;}
+  .check label{
+    display:flex;align-items:flex-start;gap:13px;
+    padding:10px 4px;cursor:pointer;font-size:1.04rem;border-radius:8px;
+  }
+  .check label:hover{background:#f2f9f4;}
+  .check input{
+    appearance:none;-webkit-appearance:none;
+    width:21px;height:21px;flex:0 0 21px;
+    border:2px solid #b8d6c3;border-radius:6px;
+    margin:1px 0 0;background:#fff;cursor:pointer;position:relative;
+  }
+  .check input:checked{background:#3f8f63;border-color:#3f8f63;}
+  .check input:checked::after{
+    content:"";position:absolute;left:6px;top:2px;
+    width:5px;height:10px;border:solid #fff;
+    border-width:0 2.5px 2.5px 0;transform:rotate(45deg);
+  }
+  .check input:checked + span{text-decoration:line-through;color:#8fa79a;}
+  .empty{color:var(--grey);font-style:italic;font-size:1rem;margin:0;}
+
+  .back{
+    display:inline-block;margin-top:46px;background:#3f8f63;color:#fff;
+    text-decoration:none;font-weight:700;font-size:1.06rem;
+    padding:15px 26px;border-radius:11px;
+  }
+  .back:hover{background:#5faa7e;}
+  .back + .back{margin-left:14px;}
+
+  @media (max-width:880px){
+    body{border-left-width:34px;}
+    .page{padding:38px 26px 56px 20px;}
+    .trip-form .two,.trip-form .rounds{grid-template-columns:1fr;}
+    .pick{flex:1 1 30%;padding:15px 18px;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="head">
+    <h1>The solution</h1>
+    <span class="meta"><strong>Islay Benoit</strong></span>
+  </div>
+
+  <p class="lede">
+    Enter the tournament city and your rounds. You get the forecast for that week and a checklist built from it.
+    <em>You are at home &mdash; the tournament is not.</em>
+  </p>
+
+  <form class="trip-form" id="trip-form">
+    <div class="row">
+      <label for="city">Tournament city</label>
+      <div class="two">
+        <input id="city" type="text" placeholder="Phoenix" autocomplete="off" spellcheck="false">
+        <input id="state" type="text" placeholder="AZ" maxlength="2" autocomplete="off" spellcheck="false" aria-label="State">
+      </div>
+      <span class="sub">Any US city or town &mdash; misspellings are fine.</span>
+    </div>
+
+    <div class="row">
+      <label>Rounds on the trip</label>
+      <div class="rounds">
+        <div>
+          <input id="practice" type="number" min="0" max="5" value="1" aria-label="Practice rounds">
+          <span class="sub">Practice rounds</span>
+        </div>
+        <div>
+          <input id="tournament" type="number" min="0" max="5" value="3" aria-label="Tournament rounds">
+          <span class="sub">Tournament rounds</span>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" id="go">Get the forecast</button>
+    <p class="status" id="status" hidden></p>
+  </form>
+
+  <section id="fc-section" hidden>
+    <div class="fc-head">
+      <h3 id="fc-place"></h3>
+      <span id="fc-window"></span>
+    </div>
+    <ul class="fc-days" id="fc-days"></ul>
+  </section>
+
+  <section id="tabs-section" hidden>
+    <div class="tabs">
+      <h3>What will the weather ask of you?</h3>
+      <p class="sub">Pick two. Hot and cold cancel each other out; wind and rain adds to either.</p>
+      <div class="picks">
+        <button type="button" class="pick hot" data-pick="hot">Hot</button>
+        <button type="button" class="pick cold" data-pick="cold">Cold</button>
+        <button type="button" class="pick windy" data-pick="windy">Wind / Rain</button>
+      </div>
+      <p class="pick-note" id="pick-note">Nothing picked yet.</p>
+    </div>
+    <div id="list-wrap"></div>
+  </section>
+
+  <a class="back" href="index.html">&larr; Back to home</a>
+</div>
+
+<script>
+/* The forecast worker. The site is on Pages, the worker is separate. */
+const WORKER_URL = "https://travelpackinghelp.ibenoit.workers.dev/";
+
+/* ------------------------------------------------------------------
+   Islay's three lists.
+------------------------------------------------------------------ */
+const LISTS = {
+  hot: {
+    label: "Hot weather",
+    groups: [
+      { name: "Uniform", items: [
+        "Practice round outfit",
+        "3 tournament round outfits",
+        "Golf shoes + backup pair",
+        "Golf hat / visor"
+      ]},
+      { name: "Extra for heat", items: [
+        "Rain gloves (if needed)",
+        "Sunsleeves",
+        "Sunscreen",
+        "Aloe"
+      ]}
+    ]
+  },
+  cold: {
+    label: "Cold weather",
+    groups: [
+      { name: "Uniform", items: [
+        "Practice round outfit",
+        "3 tournament round outfits"
+      ]},
+      { name: "Extra for cold", items: [
+        "Base layers / thermal leggings",
+        "Quarter-zips",
+        "Golf vest",
+        "Golf jacket",
+        "Warm golf socks",
+        "Winter golf gloves",
+        "Hand warmers",
+        "Beanie / ear warmer",
+        "Neck warmer"
+      ]}
+    ]
+  },
+  windy: {
+    label: "Wind / Rain",
+    groups: [
+      { name: "Extra for wind and rain", items: [
+        "Windbreaker",
+        "Rain gear",
+        "Gloves",
+        "Rain pants",
+        "Rain jacket"
+      ]}
+    ]
+  }
+};
+
+/* Hot and cold are exclusive; wind/rain multiplies with either. Max two,
+   and picking a third drops the oldest. */
+let picked = [];
+
+function togglePick(key) {
+  const i = picked.indexOf(key);
+  if (i > -1) {
+    picked.splice(i, 1);
+  } else {
+    if (key === "hot") picked = picked.filter(function (k) { return k !== "cold"; });
+    if (key === "cold") picked = picked.filter(function (k) { return k !== "hot"; });
+    picked.push(key);
+    if (picked.length > 2) picked.shift();
+  }
+  renderPicks();
+  renderList();
+}
+
+function renderPicks() {
+  document.querySelectorAll(".pick").forEach(function (b) {
+    b.classList.toggle("on", picked.indexOf(b.dataset.pick) > -1);
+  });
+  const note = document.getElementById("pick-note");
+  note.textContent = picked.length
+    ? "Showing: " + picked.map(function (k) { return LISTS[k].label; }).join(" + ") + "."
+    : "Nothing picked yet.";
+}
+
+/* Groups in order, each item shown once even if two lists both want it. */
+function renderList() {
+  const wrap = document.getElementById("list-wrap");
+  if (!picked.length) {
+    wrap.innerHTML = '<p class="empty">Pick one or two conditions above and the checklist appears here.</p>';
+    return;
+  }
+
+  const seen = {}, blocks = [];
+  picked.forEach(function (key) {
+    LISTS[key].groups.forEach(function (g) {
+      const fresh = g.items.filter(function (it) {
+        const k = it.toLowerCase();
+        if (seen[k]) return false;
+        seen[k] = true;
+        return true;
+      });
+      if (fresh.length) blocks.push({ heading: g.name, items: fresh });
+    });
+  });
+
+  let total = 0;
+  blocks.forEach(function (b) { total += b.items.length; });
+  const heads = picked.map(function (k) { return LISTS[k].label; }).join(" + ");
+
+  let html = '<div class="list-block"><h4>Tournament packing checklist</h4>';
+  html += '<p class="count" id="progress">0 of ' + total + ' packed &middot; ' + heads + '</p>';
+  blocks.forEach(function (b) {
+    html += '<h5>' + b.heading + '</h5><ul class="check">';
+    b.items.forEach(function (item) {
+      html += '<li><label><input type="checkbox"><span>' + item + '</span></label></li>';
+    });
+    html += "</ul>";
+  });
+  html += "</div>";
+
+  wrap.innerHTML = html;
+  wireProgress(total);
+}
+
+function wireProgress(total) {
+  const boxes = document.querySelectorAll("#list-wrap input[type=checkbox]");
+  const label = document.getElementById("progress");
+  const base = label.textContent.split(" \u00b7 ")[1] || "";
+  const update = function () {
+    let n = 0;
+    boxes.forEach(function (b) { if (b.checked) n++; });
+    label.textContent = n + " of " + total + " packed" + (n === total ? " \u2014 all set!" : " \u00b7 " + base);
+  };
+  boxes.forEach(function (b) { b.addEventListener("change", update); });
+  update();
+}
+
+/* ------------------------------------------------------------------
+   Forecast
+------------------------------------------------------------------ */
+const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function dowOf(d) {
+  const x = new Date(d + "T12:00:00");
+  return isNaN(x) ? "" : DAY_NAMES[x.getDay()];
+}
+
+function collapseDays(periods) {
+  const byDate = {}, order = [];
+  periods.forEach(function (p) {
+    if (!byDate[p.date]) {
+      byDate[p.date] = { date: p.date, high: null, low: null, wind: 0, gust: 0, rain: 0, short: "" };
+      order.push(p.date);
+    }
+    const d = byDate[p.date];
+    d.wind = Math.max(d.wind, p.wind);
+    d.gust = Math.max(d.gust, p.gust);
+    d.rain = Math.max(d.rain, p.rainChance);
+    if (p.isDaytime) {
+      d.high = p.high;
+      if (p.short) d.short = p.short;
+    } else {
+      d.low = p.low;
+    }
+  });
+  return order.map(function (k) { return byDate[k]; });
+}
+
+const form = document.getElementById("trip-form");
+const statusEl = document.getElementById("status");
+const goBtn = document.getElementById("go");
+
+function setStatus(msg, isError) {
+  statusEl.textContent = msg;
+  statusEl.className = "status" + (isError ? " error" : "");
+  statusEl.hidden = false;
+}
+
+form.addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const city = document.getElementById("city").value.trim();
+  const state = document.getElementById("state").value.trim();
+  let practice = parseInt(document.getElementById("practice").value, 10);
+  let tournament = parseInt(document.getElementById("tournament").value, 10);
+  if (isNaN(practice)) practice = 0;
+  if (isNaN(tournament)) tournament = 0;
+
+  if (!city || !state) { setStatus("Enter a city and a state.", true); return; }
+  if (practice + tournament < 1) { setStatus("Add at least one round.", true); return; }
+
+  goBtn.disabled = true;
+  setStatus("Getting the forecast for " + city + ", " + state.toUpperCase() + "\u2026", false);
+
+  try {
+    const query = "?city=" + encodeURIComponent(city) + "&state=" + encodeURIComponent(state);
+    const res = await fetch(WORKER_URL + query);
+    const data = await res.json();
+
+    if (data.error) { setStatus(data.error, true); goBtn.disabled = false; return; }
+
+    const days = collapseDays(data.days);
+    if (!days.length) { setStatus("No forecast came back for that location.", true); goBtn.disabled = false; return; }
+
+    const tripDays = Math.min(7, practice + tournament + 2);
+    document.getElementById("fc-place").textContent = data.place;
+    document.getElementById("fc-window").textContent =
+      "Next " + days.length + " days \u00b7 " + Math.min(days.length, tripDays) + " inside your trip window";
+
+    let html = "";
+    days.forEach(function (d, i) {
+      html += '<li class="fc-day' + (i < tripDays ? " in-trip" : "") + '">'
+        + '<p class="dow">' + dowOf(d.date) + "</p>"
+        + '<p class="temp">' + (d.high === null ? "\u2014" : d.high + "\u00b0")
+        + (d.low === null ? "" : ' <span class="lo">/ ' + d.low + "\u00b0</span>") + "</p>"
+        + '<p class="short">' + (d.short || "") + "</p>"
+        + '<div class="bits">'
+        + '<span class="chip' + (d.gust >= 20 ? " wind" : "") + '">' + d.wind + " mph</span>"
+        + '<span class="chip' + (d.rain >= 40 ? " rain" : "") + '">' + d.rain + "% rain</span>"
+        + "</div></li>";
+    });
+    document.getElementById("fc-days").innerHTML = html;
+    document.getElementById("fc-section").hidden = false;
+    document.getElementById("tabs-section").hidden = false;
+    statusEl.hidden = true;
+
+    // start the picker on what the forecast actually suggests
+    const highs = days.slice(0, tripDays).map(function (d) { return d.high === null ? 70 : d.high; });
+    const lows = days.slice(0, tripDays).map(function (d) { return d.low === null ? 60 : d.low; });
+    const gusts = days.slice(0, tripDays).map(function (d) { return d.gust; });
+    const rains = days.slice(0, tripDays).map(function (d) { return d.rain; });
+    picked = [];
+    if (Math.max.apply(null, gusts) >= 20 || Math.max.apply(null, rains) >= 40) picked.push("windy");
+    if (Math.max.apply(null, highs) >= 80) picked.push("hot");
+    else if (Math.min.apply(null, lows) < 45) picked.push("cold");
+    if (picked.length > 2) picked = picked.slice(0, 2);
+    renderPicks();
+    renderList();
+
+    document.getElementById("fc-section").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    setStatus("I could not reach the forecast service. Check your connection and try again.", true);
+  }
+  goBtn.disabled = false;
+});
+
+document.querySelectorAll(".pick").forEach(function (b) {
+  b.addEventListener("click", function () { togglePick(b.dataset.pick); });
+});
+</script>
+
+</body>
+</html>
