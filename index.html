@@ -8,12 +8,19 @@
   :root{
     --ink:#26453a;
     --grey:#6b897c;
-    --rule:#3f8f63;
+    --line:#dbeade;
     --cream:#f7fbf7;
-    --orange:#3f8f63;
-    --card-dark:#5faa7e;
-    --bar:#5faa7e;
     --rail:#e3f0e7;
+    --green:#3f8f63;
+    --green2:#5faa7e;
+    --sky:#cfe4f2;
+    --sky2:#a8cde8;
+    --s1:8px;  --s2:16px; --s3:24px; --s4:40px; --s5:56px;
+    --radius:14px;
+    --t1:clamp(2.1rem,4.6vw,3.4rem);
+    --t2:1.5rem;
+    --t3:1.05rem;
+    --t4:.92rem;
   }
   *{box-sizing:border-box;}
   html{-webkit-text-size-adjust:100%;}
@@ -23,44 +30,44 @@
     color:var(--ink);
     font-family:"Helvetica Neue",Helvetica,Arial,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     font-size:17px;
-    line-height:1.45;
+    line-height:1.5;
     border-left:62px solid var(--rail);
   }
-  .page{max-width:1180px;padding:54px 56px 70px 44px;margin:0 auto;}
+  .page{max-width:1120px;padding:var(--s5) var(--s4) calc(var(--s5) + var(--s3)) 48px;margin:0 auto;}
 
   .head{
-    display:flex;justify-content:space-between;align-items:baseline;gap:24px;
-    padding-bottom:20px;border-bottom:3px solid #3f8f63;flex-wrap:wrap;
+    display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);
+    padding-bottom:var(--s2);border-bottom:3px solid var(--green);flex-wrap:wrap;
   }
-  .head h1{margin:0;font-size:clamp(2.1rem,4.6vw,3.4rem);font-weight:800;letter-spacing:-.02em;line-height:1;}
-  .head .meta{font-size:1.02rem;color:#6b897c;white-space:nowrap;}
+  .head h1{margin:0;font-size:var(--t1);font-weight:800;letter-spacing:-.025em;line-height:1.02;}
+  .head .meta{font-size:var(--t4);color:var(--grey);white-space:nowrap;}
   .head .meta strong{color:var(--ink);font-weight:700;}
 
-  .split{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;margin-top:46px;align-items:start;}
+  .split{display:grid;grid-template-columns:1.2fr 1fr;gap:var(--s5);margin-top:var(--s4);align-items:start;}
 
   .lines{list-style:none;margin:0;padding:0;}
-  .lines li{border-left:4px solid var(--bar);padding:2px 0 6px 20px;margin-bottom:30px;}
-  .lines .lbl{display:block;font-weight:800;color:#3f8f63;font-size:1.06rem;margin-bottom:6px;}
-  .lines .val{display:block;font-style:italic;color:#3d5c4e;font-size:1.14rem;line-height:1.5;}
+  .lines li{border-left:4px solid var(--green2);padding:2px 0 var(--s1) var(--s3);margin-bottom:var(--s4);}
+  .lines li:last-child{margin-bottom:0;}
+  .lines .lbl{display:block;font-weight:800;color:var(--green);font-size:var(--t3);margin-bottom:var(--s1);letter-spacing:.01em;}
+  .lines .val{display:block;font-style:italic;color:#3d5c4e;font-size:1.12rem;line-height:1.55;}
 
-  .cards{display:grid;gap:22px;}
+  .cards{display:grid;gap:var(--s3);}
   a.card{
-    display:block;text-decoration:none;border-radius:16px;
-    padding:30px 32px 34px;transition:transform .12s ease, box-shadow .12s ease;
+    display:block;text-decoration:none;border-radius:var(--radius);
+    padding:var(--s4);transition:transform .12s ease, box-shadow .12s ease;
   }
-  a.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(63,143,99,.22);}
-  a.card .kicker{font-size:.92rem;opacity:.85;margin:0 0 8px;font-weight:600;}
-  a.card h2{margin:0 0 12px;font-size:2.15rem;font-weight:800;letter-spacing:-.02em;line-height:1.1;}
-  a.card p{margin:0;font-size:1.02rem;line-height:1.45;}
+  a.card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(63,143,99,.20);}
+  a.card .kicker{font-size:var(--t4);opacity:.85;margin:0 0 var(--s1);font-weight:700;letter-spacing:.08em;text-transform:uppercase;}
+  a.card h2{margin:0 0 var(--s2);font-size:var(--t2);font-weight:800;letter-spacing:-.02em;line-height:1.15;}
+  a.card p{margin:0;font-size:var(--t3);line-height:1.5;}
   a.card.solution{background:linear-gradient(150deg,#3f8f63,#5faa7e);color:#fff;}
   a.card.takeaways{background:linear-gradient(150deg,#cfe4f2,#a8cde8);color:#26453a;}
   a.card .arrow{font-weight:400;}
 
   @media (max-width:880px){
-    body{border-left-width:34px;}
-    .page{padding:38px 26px 56px 20px;}
-    .split{grid-template-columns:1fr;gap:38px;margin-top:32px;}
-    .head h1{font-size:2.1rem;}
+    body{border-left-width:32px;}
+    .page{padding:var(--s4) 22px var(--s5) 22px;}
+    .split{grid-template-columns:1fr;gap:var(--s4);margin-top:var(--s4);}
   }
 </style>
 </head>
