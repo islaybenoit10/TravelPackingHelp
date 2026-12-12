@@ -168,9 +168,6 @@
 </div>
 
 <script>
-/* The forecast worker. The site is on Pages, the worker is separate. */
-const WORKER_URL = "https://travelpackinghelp.ibenoit.workers.dev/";
-
 /* Islay's three lists. */
 const LISTS = {
   hot: {
@@ -324,10 +321,6 @@ function wireProgress(total) {
 
 /* ------------------------------------------------------------------
    City lookup, in the browser.
-
-   The worker used to do this and that lookup kept failing, so the page
-   finds the coordinates itself and passes them along. The worker then only
-   fetches weather - the part that already works.
 ------------------------------------------------------------------ */
 const KNOWN = {
   "phoenix,az": [33.4484, -112.074],
@@ -364,6 +357,66 @@ async function findPlace(city, state) {
     // fall through
   }
   return null;
+}
+
+/* ------------------------------------------------------------------
+   The forecast, fetched straight from the National Weather Service.
+
+   This used to go through the worker, and the worker call is what kept
+   failing. The NWS is a plain public API, so the page asks it directly.
+   The worker is kept as a second try in case the NWS ever refuses a
+   request that carries no identifying header.
+------------------------------------------------------------------ */
+async function nwsForecast(lat, lon) {
+  const pointsRes = await fetch("https://api.weather.gov/points/"
+    + Number(lat).toFixed(4) + "," + Number(lon).toFixed(4));
+  if (!pointsRes.ok) throw new Error("points " + pointsRes.status);
+  const points = await pointsRes.json();
+  const url = points && points.properties && points.properties.forecast;
+  if (!url) throw new Error("no forecast url");
+
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("forecast " + res.status);
+  const fc = await res.json();
+  const periods = (fc && fc.properties && fc.properties.periods) || [];
+
+  return periods.map(function (p) {
+    const nums = (String(p.windSpeed || "").match(/\d+/g) || []).map(Number);
+    const gust = nums.length ? Math.max.apply(null, nums) : 0;
+    const mid = nums.length
+      ? Math.round(nums.reduce(function (a, b) { return a + b; }, 0) / nums.length)
+      : 0;
+    const pop = p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value;
+    return {
+      date: (p.startTime || "").slice(0, 10),
+      name: p.name,
+      isDaytime: !!p.isDaytime,
+      high: p.isDaytime ? p.temperature : null,
+      low: !p.isDaytime ? p.temperature : null,
+      wind: mid,
+      gust: gust,
+      rainChance: pop === null || pop === undefined ? 0 : pop,
+      short: p.shortForecast || "",
+      windy: gust >= 20
+    };
+  });
+}
+
+async function getForecast(city, state, spot) {
+  try {
+    const days = await nwsForecast(spot.lat, spot.lon);
+    if (days.length) {
+      return { place: city + ", " + state.toUpperCase(), days: days, source: "nws" };
+    }
+  } catch (e) {
+    // fall through to the worker
+  }
+
+  const query = "?city=" + encodeURIComponent(city)
+    + "&state=" + encodeURIComponent(state)
+    + "&lat=" + spot.lat + "&lon=" + spot.lon;
+  const res = await fetch(WORKER_URL + query);
+  return await res.json();
 }
 
 const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -426,11 +479,7 @@ form.addEventListener("submit", async function (e) {
       return;
     }
 
-    const query = "?city=" + encodeURIComponent(city)
-      + "&state=" + encodeURIComponent(state)
-      + "&lat=" + spot.lat + "&lon=" + spot.lon;
-    const res = await fetch(WORKER_URL + query);
-    const data = await res.json();
+    const data = await getForecast(city, state, spot);
 
     if (data.error) { setStatus(data.error, true); goBtn.disabled = false; return; }
 
