@@ -1,0 +1,11 @@
+name = "travelpackinghelp"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Forecast API only — no [assets] block.
+# The website is served by the Pages project. Putting assets here made the
+# worker answer forecast calls with index.html, which broke the forecast.
+# If a future change adds assets back, the API route stops returning JSON.
+
+[observability]
+enabled = true

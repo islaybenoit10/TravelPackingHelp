@@ -1,12 +1,21 @@
 /**
- * TravelPackingHelp worker.
+ * TravelPackingHelp forecast worker.
  *
- * Two jobs:
- *   /                        -> the website (served from index.html)
- *   /?city=Spokane&state=WA  -> the 7-day forecast as JSON
+ * One job, and only one: hand the website a seven-day forecast for a US city.
  *
- * The forecast runs here rather than in the browser because the National
- * Weather Service requires a User-Agent header, which a browser cannot set.
+ *   GET /?city=Phoenix&state=AZ
+ *
+ * Returns JSON:
+ *   { place, days: [ { date, high, low, wind, gust, rainChance, short } ] }
+ *
+ * This runs on Cloudflare rather than in the browser because the National
+ * Weather Service requires a User-Agent header, and a browser will not let a
+ * page set one.
+ *
+ * NOTE: this worker deliberately serves NO website. An earlier version had an
+ * [assets] block that made it answer page requests with index.html, which made
+ * the forecast call return a web page instead of weather. The website is
+ * served by the Pages project; this file is only ever the API.
  */
 
 const NWS = "https://api.weather.gov";
@@ -23,7 +32,7 @@ const JSON_HEADERS = {
 };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request) {
     const url = new URL(request.url);
 
     if (request.method === "OPTIONS") {
@@ -31,6 +40,7 @@ export default {
         headers: {
           "access-control-allow-origin": "*",
           "access-control-allow-methods": "GET, OPTIONS",
+          "access-control-allow-headers": "*",
         },
       });
     }
@@ -38,15 +48,8 @@ export default {
     const city = (url.searchParams.get("city") || "").trim();
     const state = (url.searchParams.get("state") || "").trim();
 
-    // No city asked for: this is a page request, so hand back the website.
-    if (!city && !state) {
-      if (url.pathname === "/" || url.pathname === "/index.html") {
-        if (env && env.ASSETS) return env.ASSETS.fetch(request);
-      }
-    }
-
     if (!city || !state) {
-      return json({ error: "Send both a city and a state, e.g. ?city=Spokane&state=WA" }, 400);
+      return json({ error: "Send both a city and a state, e.g. ?city=Phoenix&state=AZ" }, 400);
     }
 
     try {
@@ -68,11 +71,10 @@ export default {
 };
 
 /**
- * Turn "Spokane", "WA" into coordinates.
+ * Turn "Phoenix", "AZ" into coordinates.
  *
- * The built-in table is tried FIRST: it cannot fail and it covers the towns
- * this tool is most likely to be asked about, so the common case never
- * depends on an outside service being up.
+ * The built-in table goes first: it cannot fail, and it covers the towns this
+ * tool is most likely to be asked about.
  */
 async function geocode(city, state) {
   const st = state.toUpperCase().trim().slice(0, 2);
@@ -193,6 +195,8 @@ const FALLBACK = {
   "tucson,az": [32.2226, -110.9747],
   "scottsdale,az": [33.4942, -111.9261],
   "phoenix,az": [33.4484, -112.074],
+  "glendale,az": [33.5387, -112.186],
+  "mesa,az": [33.4152, -111.8315],
   "las vegas,nv": [36.1699, -115.1398],
   "palm springs,ca": [33.8303, -116.5453],
   "san diego,ca": [32.7157, -117.1611],
