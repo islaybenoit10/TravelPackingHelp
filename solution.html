@@ -5,71 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The solution — Travel Packing Help</title>
 <style>
-  :root{
-    --ink:#26453a;
-    --grey:#6b897c;
-    --cream:#f7fbf7;
-    --green:#3f8f63;
-    --green2:#5faa7e;
-    --rail:#e3f0e7;
-    --sky:#cfe4f2;
-    --sky2:#a8cde8;
-  }
+  :root{--ink:#26453a;--grey:#6b897c;--cream:#f7fbf7;--rail:#e3f0e7;}
   *{box-sizing:border-box;}
   html{-webkit-text-size-adjust:100%;}
-  body{
-    margin:0;
-    background:var(--cream);
-    color:var(--ink);
+  body{margin:0;background:var(--cream);color:var(--ink);
     font-family:"Helvetica Neue",Helvetica,Arial,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    font-size:17px;line-height:1.45;
-    border-left:62px solid var(--rail);
-  }
+    font-size:17px;line-height:1.45;border-left:62px solid var(--rail);}
   .page{max-width:1180px;padding:54px 56px 70px 44px;margin:0 auto;}
-
-  .head{
-    display:flex;justify-content:space-between;align-items:baseline;gap:24px;
-    padding-bottom:20px;border-bottom:3px solid #3f8f63;flex-wrap:wrap;
-  }
+  .head{display:flex;justify-content:space-between;align-items:baseline;gap:24px;
+    padding-bottom:20px;border-bottom:3px solid #3f8f63;flex-wrap:wrap;}
   .head h1{margin:0;font-size:clamp(2.1rem,4.6vw,3.4rem);font-weight:800;letter-spacing:-.02em;line-height:1;}
   .head .meta{font-size:1.02rem;color:#6b897c;white-space:nowrap;}
   .head .meta strong{color:var(--ink);font-weight:700;}
-
   .lede{margin:34px 0 0;font-size:1.16rem;max-width:56ch;color:#3a5a4a;}
   .lede em{color:#6b897c;display:block;margin-top:6px;font-style:italic;}
-
-  .trip-form{
-    display:grid;gap:16px;background:#fff;border:1.5px solid #dbeade;
-    border-radius:16px;padding:26px 28px;margin-top:30px;max-width:760px;
-  }
+  .trip-form{display:grid;gap:16px;background:#fff;border:1.5px solid #dbeade;
+    border-radius:16px;padding:26px 28px;margin-top:30px;max-width:760px;}
   .trip-form .row{display:grid;gap:7px;}
   .trip-form label{font-weight:700;font-size:.95rem;}
   .trip-form .two{display:grid;grid-template-columns:2fr 1fr;gap:14px;}
   .trip-form .rounds{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
   .trip-form .sub{font-size:.84rem;color:var(--grey);}
-  input{
-    font:inherit;padding:13px 14px;border:1.5px solid #cfe4d8;
-    border-radius:10px;background:#fff;width:100%;color:var(--ink);
-  }
+  input{font:inherit;padding:13px 14px;border:1.5px solid #cfe4d8;
+    border-radius:10px;background:#fff;width:100%;color:var(--ink);}
   input:focus{outline:none;border-color:#5faa7e;box-shadow:0 0 0 3px rgba(95,170,126,.22);}
-  button{
-    font:inherit;font-weight:700;background:#3f8f63;color:#fff;
-    border:0;border-radius:11px;padding:15px 28px;cursor:pointer;justify-self:start;
-  }
+  button{font:inherit;font-weight:700;background:#3f8f63;color:#fff;
+    border:0;border-radius:11px;padding:15px 28px;cursor:pointer;justify-self:start;}
   button:hover{background:#5faa7e;}
   button:disabled{opacity:.55;}
   .status{font-size:.95rem;margin:0;color:var(--grey);}
   .status.error{color:#c0693a;font-weight:600;}
-
   #fc-section{margin-top:52px;}
   #fc-section[hidden]{display:none;}
   .fc-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:16px;}
   .fc-head h3{margin:0;font-size:1.4rem;font-weight:800;}
   .fc-head span{font-size:.9rem;color:var(--grey);}
-  .fc-days{
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
-    gap:12px;list-style:none;margin:0;padding:0;
-  }
+  .fc-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+    gap:12px;list-style:none;margin:0;padding:0;}
   .fc-day{background:#fff;border:1.5px solid #dbeade;border-radius:14px;padding:14px;}
   .fc-day.in-trip{border-color:#5faa7e;background:linear-gradient(170deg,#ffffff 0%,#eaf6ee 100%);}
   .fc-day .dow{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--grey);margin:0 0 7px;}
@@ -80,75 +52,47 @@
   .chip{background:#eaf6ee;color:#4e7365;padding:3px 8px;border-radius:6px;}
   .chip.wind{background:#cfe4f2;color:#3a7396;}
   .chip.rain{background:#dcebf7;color:#3f7ba3;}
-
   #tabs-section{margin-top:54px;}
   #tabs-section[hidden]{display:none;}
   .tabs h3{margin:0 0 6px;font-size:1.4rem;font-weight:800;}
   .tabs .sub{color:var(--grey);font-size:.95rem;margin:0 0 20px;}
   .picks{display:flex;gap:14px;flex-wrap:wrap;}
-  .pick{
-    font:inherit;font-weight:800;font-size:1.05rem;
-    padding:16px 34px;border-radius:12px;
-    border:2.5px solid #3f8f63;background:#fff;color:#3f8f63;
-    cursor:pointer;transition:all .12s ease;
-  }
+  .pick{font:inherit;font-weight:800;font-size:1.05rem;padding:16px 34px;border-radius:12px;
+    border:2.5px solid #3f8f63;background:#fff;color:#3f8f63;cursor:pointer;transition:all .12s ease;}
   .pick:hover{background:#eaf6ee;}
   .pick.hot.on{background:linear-gradient(150deg,#3f8f63,#5faa7e);border-color:#5faa7e;color:#fff;}
   .pick.cold.on{background:#cfe4f2;border-color:#a8cde8;color:#26453a;}
   .pick.windy.on{background:#f2d388;border-color:#f2d388;color:#5d4a12;}
   .pick.on:hover{filter:brightness(1.06);}
   .pick-note{font-size:.9rem;color:var(--grey);margin:16px 0 0;}
-
   #list-wrap{margin-top:38px;}
-  .list-block{
-    background:#fff;border:1.5px solid #dbeade;border-radius:16px;
-    padding:26px 30px 30px;margin-bottom:20px;
-  }
+  .list-block{background:#fff;border:1.5px solid #dbeade;border-radius:16px;
+    padding:26px 30px 30px;margin-bottom:20px;}
   .list-block h4{margin:0 0 4px;font-size:1.3rem;font-weight:800;}
   .list-block .count{font-size:.88rem;color:var(--grey);margin:0 0 18px;font-weight:600;}
-  .list-block h5{
-    margin:22px 0 10px;font-size:.76rem;letter-spacing:.13em;
-    text-transform:uppercase;color:#3f8f63;font-weight:800;
-  }
+  .list-block h5{margin:22px 0 10px;font-size:.76rem;letter-spacing:.13em;
+    text-transform:uppercase;color:#3f8f63;font-weight:800;}
   .list-block h5:first-of-type{margin-top:6px;}
   .check{list-style:none;margin:0;padding:0;}
   .check li{border-top:1px solid #e3efe7;padding:2px 0;}
   .check li:first-child{border-top:none;}
-  .check label{
-    display:flex;align-items:flex-start;gap:13px;
-    padding:10px 4px;cursor:pointer;font-size:1.04rem;border-radius:8px;
-  }
+  .check label{display:flex;align-items:flex-start;gap:13px;
+    padding:10px 4px;cursor:pointer;font-size:1.04rem;border-radius:8px;}
   .check label:hover{background:#f2f9f4;}
-  .check input{
-    appearance:none;-webkit-appearance:none;
-    width:21px;height:21px;flex:0 0 21px;
-    border:2px solid #b8d6c3;border-radius:6px;
-    margin:1px 0 0;background:#fff;cursor:pointer;position:relative;
-  }
+  .check input{appearance:none;-webkit-appearance:none;width:21px;height:21px;flex:0 0 21px;
+    border:2px solid #b8d6c3;border-radius:6px;margin:1px 0 0;background:#fff;cursor:pointer;position:relative;}
   .check input:checked{background:#3f8f63;border-color:#3f8f63;}
-  .check input:checked::after{
-    content:"";position:absolute;left:6px;top:2px;
-    width:5px;height:10px;border:solid #fff;
-    border-width:0 2.5px 2.5px 0;transform:rotate(45deg);
-  }
+  .check input:checked::after{content:"";position:absolute;left:6px;top:2px;
+    width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);}
   .check input:checked + span{text-decoration:line-through;color:#8fa79a;}
   .check li.nested{border-top:none;padding:0;}
-  .check ul.sub{
-    margin:0 0 6px 34px;padding:0 0 0 14px;list-style:none;
-    border-left:2px solid #dbeade;
-  }
+  .check ul.sub{margin:0 0 6px 34px;padding:0 0 0 14px;list-style:none;border-left:2px solid #dbeade;}
   .check ul.sub li{border-top:none;}
   .check li.parent > label > span{font-weight:700;}
   .empty{color:var(--grey);font-style:italic;font-size:1rem;margin:0;}
-
-  .back{
-    display:inline-block;margin-top:46px;background:#3f8f63;color:#fff;
-    text-decoration:none;font-weight:700;font-size:1.06rem;
-    padding:15px 26px;border-radius:11px;
-  }
+  .back{display:inline-block;margin-top:46px;background:#3f8f63;color:#fff;
+    text-decoration:none;font-weight:700;font-size:1.06rem;padding:15px 26px;border-radius:11px;}
   .back:hover{background:#5faa7e;}
-  .back + .back{margin-left:14px;}
-
   @media (max-width:880px){
     body{border-left-width:34px;}
     .page{padding:38px 26px 56px 20px;}
@@ -227,12 +171,7 @@
 /* The forecast worker. The site is on Pages, the worker is separate. */
 const WORKER_URL = "https://travelpackinghelp.ibenoit.workers.dev/";
 
-/* ------------------------------------------------------------------
-   Islay's three lists.
-
-   An item is a string, or an object { item, children } when it has
-   sub-items of its own - that is how Rain gear works.
------------------------------------------------------------------- */
+/* Islay's three lists. */
 const LISTS = {
   hot: {
     label: "Hot weather",
@@ -285,8 +224,6 @@ const LISTS = {
   }
 };
 
-/* Hot and cold are exclusive; wind/rain multiplies with either. Max two,
-   and picking a third drops the oldest. */
 let picked = [];
 
 function togglePick(key) {
@@ -313,8 +250,6 @@ function renderPicks() {
     : "Nothing picked yet.";
 }
 
-/* Groups in order, each item shown once even if two lists both want it.
-   An item with children is one box plus one per child. */
 function renderList() {
   const wrap = document.getElementById("list-wrap");
   if (!picked.length) {
@@ -323,9 +258,7 @@ function renderList() {
   }
 
   const seen = {}, blocks = [];
-  const keyOf = function (it) {
-    return (typeof it === "string" ? it : it.item).toLowerCase();
-  };
+  const keyOf = function (it) { return (typeof it === "string" ? it : it.item).toLowerCase(); };
 
   picked.forEach(function (key) {
     LISTS[key].groups.forEach(function (g) {
@@ -390,8 +323,49 @@ function wireProgress(total) {
 }
 
 /* ------------------------------------------------------------------
-   Forecast
+   City lookup, in the browser.
+
+   The worker used to do this and that lookup kept failing, so the page
+   finds the coordinates itself and passes them along. The worker then only
+   fetches weather - the part that already works.
 ------------------------------------------------------------------ */
+const KNOWN = {
+  "phoenix,az": [33.4484, -112.074],
+  "tempe,az": [33.4255, -111.94],
+  "tucson,az": [32.2226, -110.9747],
+  "scottsdale,az": [33.4942, -111.9261],
+  "spokane,wa": [47.6588, -117.426],
+  "pullman,wa": [46.7298, -117.1817],
+  "seattle,wa": [47.6062, -122.3321],
+  "missoula,mt": [46.8721, -113.994],
+  "boise,id": [43.615, -116.2023],
+  "denver,co": [39.7392, -104.9903],
+  "pensacola,fl": [30.4213, -87.2169]
+};
+
+async function findPlace(city, state) {
+  const key = city.trim().toLowerCase() + "," + state.trim().toLowerCase();
+  if (KNOWN[key]) return { lat: KNOWN[key][0], lon: KNOWN[key][1] };
+
+  const url = "https://nominatim.openstreetmap.org/search"
+    + "?city=" + encodeURIComponent(city.trim())
+    + "&state=" + encodeURIComponent(state.trim().toUpperCase())
+    + "&country=United+States&format=json&limit=1";
+
+  try {
+    const res = await fetch(url);
+    if (res.ok) {
+      const arr = await res.json();
+      if (arr && arr.length) {
+        return { lat: Number(arr[0].lat), lon: Number(arr[0].lon) };
+      }
+    }
+  } catch (e) {
+    // fall through
+  }
+  return null;
+}
+
 const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 function dowOf(d) {
   const x = new Date(d + "T12:00:00");
@@ -445,7 +419,16 @@ form.addEventListener("submit", async function (e) {
   setStatus("Getting the forecast for " + city + ", " + state.toUpperCase() + "\u2026", false);
 
   try {
-    const query = "?city=" + encodeURIComponent(city) + "&state=" + encodeURIComponent(state);
+    const spot = await findPlace(city, state);
+    if (!spot) {
+      setStatus("I could not find " + city + ", " + state + ". Check the spelling and try again.", true);
+      goBtn.disabled = false;
+      return;
+    }
+
+    const query = "?city=" + encodeURIComponent(city)
+      + "&state=" + encodeURIComponent(state)
+      + "&lat=" + spot.lat + "&lon=" + spot.lon;
     const res = await fetch(WORKER_URL + query);
     const data = await res.json();
 
@@ -476,7 +459,6 @@ form.addEventListener("submit", async function (e) {
     document.getElementById("tabs-section").hidden = false;
     statusEl.hidden = true;
 
-    // start the picker on what the forecast actually suggests
     const highs = days.slice(0, tripDays).map(function (d) { return d.high === null ? 70 : d.high; });
     const lows = days.slice(0, tripDays).map(function (d) { return d.low === null ? 60 : d.low; });
     const gusts = days.slice(0, tripDays).map(function (d) { return d.gust; });
