@@ -273,7 +273,7 @@ const LISTS = {
   windy: {
     label: "Wind / Rain",
     groups: [
-      { name: "Extra for wind and rain", items: [
+      { name: "Wind / Rain gear", items: [
         "Windbreaker",
         { item: "Rain gear", children: [
           "Gloves",
@@ -314,7 +314,7 @@ function renderPicks() {
 }
 
 /* Groups in order, each item shown once even if two lists both want it.
-   An item with children is counted as one box plus one per child. */
+   An item with children is one box plus one per child. */
 function renderList() {
   const wrap = document.getElementById("list-wrap");
   if (!picked.length) {
