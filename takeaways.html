@@ -23,6 +23,7 @@
     border-left:62px solid var(--rail);
   }
   .page{max-width:1180px;padding:54px 56px 70px 44px;margin:0 auto;}
+
   .head{
     display:flex;justify-content:space-between;align-items:baseline;gap:24px;
     padding-bottom:20px;border-bottom:3px solid #3f8f63;flex-wrap:wrap;
@@ -31,11 +32,17 @@
   .head .meta{font-size:1.02rem;color:#6b897c;white-space:nowrap;}
   .head .meta strong{color:var(--ink);font-weight:700;}
 
-  .takeaways{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin-top:46px;}
+  .takeaways{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:22px;
+    margin-top:46px;
+    align-items:start;
+  }
   .tk{background:#eaf6ee;border-radius:16px;padding:30px 28px 34px;}
   .tk h4{margin:0 0 16px;font-size:1.5rem;font-weight:800;letter-spacing:-.01em;line-height:1.2;}
-  .tk .prompt{margin:0;font-style:italic;color:#6b897c;font-size:1.04rem;line-height:1.55;}
-  .tk .answer{margin:16px 0 0;font-size:1.04rem;line-height:1.6;font-style:normal;color:#26453a;}
+  .tk .prompt{margin:0 0 14px;font-style:italic;color:#6b897c;font-size:.98rem;line-height:1.5;}
+  .tk .answer{margin:0;font-size:1.04rem;line-height:1.6;color:#26453a;}
 
   .back{
     display:inline-block;margin-top:46px;background:#3f8f63;color:#fff;
@@ -47,6 +54,7 @@
   @media (max-width:880px){
     body{border-left-width:34px;}
     .page{padding:38px 26px 56px 20px;}
+    .back + .back{margin-left:0;margin-top:14px;}
   }
 </style>
 </head>
@@ -62,17 +70,17 @@
     <div class="tk">
       <h4>What did this make you think?</h4>
       <p class="prompt">What do you see differently now about the problem, or about building things?</p>
-      <p class="answer"></p>
+      <p class="answer">It made me realize that technology can be used to solve everyday problems in ways that make things more organized and convenient. I also learned that building a website is not just about how it looks, but about making it useful and easy for people to navigate.</p>
     </div>
     <div class="tk">
       <h4>The biggest lesson</h4>
       <p class="prompt">What would you tell someone starting this project tomorrow?</p>
-      <p class="answer"></p>
+      <p class="answer">From this, I learned how useful HTML can be when wanting to present information or automate a process. I also learned that even a simple website can make everyday tasks easier when information is organized in a clear and accessible way.</p>
     </div>
     <div class="tk">
       <h4>The hardest part</h4>
       <p class="prompt">What was hardest, and how did you get through it?</p>
-      <p class="answer"></p>
+      <p class="answer">The most difficult part was getting the live weather report to sync to the website. It required more troubleshooting than I expected, and I learned that connecting different technologies can be more challenging than building the actual website.</p>
     </div>
   </div>
 
