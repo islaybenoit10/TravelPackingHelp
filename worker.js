@@ -9,20 +9,22 @@
  * Returns JSON:
  *   { place, days: [ { date, high, low, wind, gust, rainChance, short } ] }
  *
- * This runs on Cloudflare rather than in the browser because the National
- * Weather Service requires a User-Agent header, and a browser will not let a
- * page set one.
+ * Runs on Cloudflare because the National Weather Service prefers an
+ * identifying header, which a browser will not let a page set.
  *
- * NOTE: this worker deliberately serves NO website. An earlier version had an
- * [assets] block that made it answer page requests with index.html, which made
- * the forecast call return a web page instead of weather. The website is
- * served by the Pages project; this file is only ever the API.
+ * IMPORTANT: the outbound fetches below deliberately set NO User-Agent.
+ * Cloudflare blocks a Worker's outbound request when the Worker sets one, and
+ * that is what silently killed the city lookup for any town not in the table
+ * below. If a future edit adds a User-Agent back, every city outside the
+ * table stops resolving.
+ *
+ * This worker serves NO website. The site is served by the Pages project.
  */
 
 const NWS = "https://api.weather.gov";
 
+// No User-Agent here on purpose - see the note above.
 const NWS_HEADERS = {
-  "User-Agent": "TravelPackingHelp (BMIS 235 student project)",
   "Accept": "application/geo+json",
 };
 
@@ -74,14 +76,14 @@ export default {
 /**
  * Turn "Pensacola", "FL" into coordinates.
  *
- * Three tries, cheapest and most reliable first:
- *   1. the built-in table - instant, and it cannot fail
- *   2. Nominatim (OpenStreetMap) - built for place names, which is what we have
+ * Three tries, best first:
+ *   1. the built-in table - instant, no network, cannot fail
+ *   2. Nominatim (OpenStreetMap) - built for place names, covers the whole US
  *   3. the Census geocoder - a third chance, US-official
  *
  * The Census endpoint alone was not enough: it is built for street addresses
- * and returns nothing for a bare "City, ST" like Pensacola, FL. The point of
- * this chain is that ANY US city or town resolves, listed or not.
+ * and returns nothing for a bare "City, ST". Any US city or town resolves
+ * through this chain, listed in the table or not.
  */
 async function geocode(city, state) {
   const st = state.toUpperCase().trim().slice(0, 2);
@@ -95,9 +97,9 @@ async function geocode(city, state) {
       + "?city=" + encodeURIComponent(clean)
       + "&state=" + encodeURIComponent(st)
       + "&country=United+States&format=json&limit=1";
-    const res = await fetch(nomUrl, {
-      headers: { "User-Agent": "TravelPackingHelp (BMIS 235 student project)" },
-    });
+    // No headers at all: Cloudflare blocks an outbound Worker request that
+    // sets a User-Agent, and that is what broke this lookup.
+    const res = await fetch(nomUrl);
     if (res.ok) {
       const arr = JSON.parse(await res.text());
       if (arr && arr.length) {
@@ -204,9 +206,9 @@ function json(body, status) {
 }
 
 /**
- * The instant path. These towns resolve without touching the network, so the
- * common golf destinations can never fail. Any US city or town still works -
- * a place that is not listed here goes to the geocoders above.
+ * The instant path. These towns resolve without touching the network. Any US
+ * city or town still works - a place that is not listed here goes to the
+ * geocoders above.
  */
 const FALLBACK = {
   "spokane,wa": [47.6588, -117.426],
