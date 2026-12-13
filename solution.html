@@ -122,8 +122,8 @@
   .tabs .sub{color:var(--grey);font-size:.95rem;margin:0 0 20px;}
   .picks{display:flex;gap:var(--s2);flex-wrap:wrap;}
   .pick{
-    font:inherit;font-weight:800;font-size:.92rem;
-    padding:9px 18px;border-radius:9px;
+    font:inherit;font-weight:800;font-size:1.05rem;
+    padding:17px 38px;border-radius:12px;
     border:2.5px solid var(--green);background:#fff;color:var(--green);
     cursor:pointer;transition:all .12s ease;
   }
@@ -156,14 +156,14 @@
   .check label:hover{background:#f2f9f4;}
   .check input{
     appearance:none;-webkit-appearance:none;
-    width:16px;height:16px;flex:0 0 16px;
-    border:2px solid #b8d6c3;border-radius:5px;
-    margin:2px 0 0;background:#fff;cursor:pointer;position:relative;
+    width:14px;height:14px;flex:0 0 14px;
+    border:2px solid #b8d6c3;border-radius:4px;
+    margin:3px 0 0;background:#fff;cursor:pointer;position:relative;
   }
   .check input:checked{background:var(--green);border-color:var(--green);}
   .check input:checked::after{
-    content:"";position:absolute;left:5px;top:1px;
-    width:4px;height:8px;border:solid #fff;
+    content:"";position:absolute;left:4px;top:1px;
+    width:4px;height:7px;border:solid #fff;
     border-width:0 2px 2px 0;transform:rotate(45deg);
   }
   .check input:checked + span{text-decoration:line-through;color:#8fa79a;}
@@ -180,7 +180,7 @@
     body{border-left-width:32px;}
     .page{padding:var(--s4) 22px var(--s5) 22px;}
     .trip-form .two,.trip-form .rounds{grid-template-columns:1fr;}
-    .pick{flex:1 1 30%;padding:9px 12px;font-size:.9rem;}
+    .pick{flex:1 1 30%;padding:14px 16px;font-size:1rem;}
     .fc-days{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));}
   }
 </style>
