@@ -43,6 +43,16 @@
   .head .meta{font-size:var(--t4);color:var(--grey);white-space:nowrap;}
   .head .meta strong{color:var(--ink);font-weight:700;}
 
+  .navrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:var(--s3);}
+  .back{
+    display:inline-block;background:#3f8f63;color:#fff;
+    text-decoration:none;font-weight:700;font-size:.92rem;
+    padding:12px 22px;border-radius:10px;
+  }
+  .back:hover{background:#5faa7e;}
+  .back.ghost{background:#fff;color:#3f8f63;border:1.5px solid #3f8f63;}
+  .back.ghost:hover{background:#eaf6ee;}
+
   .lede{margin:var(--s4) 0 0;font-size:1.14rem;max-width:54ch;color:#3a5a4a;}
   .lede em{color:var(--grey);display:block;margin-top:var(--s1);font-style:italic;}
 
@@ -92,8 +102,15 @@
 
   #tabs-section{margin-top:var(--s5);}
   #tabs-section[hidden]{display:none;}
-  .tabs h3{margin:0 0 var(--s1);font-size:var(--t2);font-weight:800;letter-spacing:-.015em;}
-  .tabs .sub{color:var(--grey);font-size:var(--t4);margin:0 0 var(--s3);}
+  .summary{
+    background:#eaf6ee;border-left:4px solid #5faa7e;
+    border-radius:0 10px 10px 0;
+    padding:14px 18px;margin:0 0 var(--s3);
+    font-size:1.02rem;line-height:1.55;color:#2f4c3f;
+  }
+  .summary strong{font-weight:800;color:#26453a;}
+  .tabs h3{margin:0 0 6px;font-size:1.4rem;font-weight:800;}
+  .tabs .sub{color:var(--grey);font-size:.95rem;margin:0 0 20px;}
   .picks{display:flex;gap:var(--s2);flex-wrap:wrap;}
   .pick{
     font:inherit;font-weight:800;font-size:var(--t3);
@@ -150,17 +167,11 @@
   .check li.parent > label > span{font-weight:700;}
   .empty{color:var(--grey);font-style:italic;font-size:var(--t3);margin:0;}
 
-  .back{
-    display:inline-block;margin-top:var(--s5);background:var(--green);color:#fff;
-    text-decoration:none;font-weight:700;font-size:var(--t3);
-    padding:15px 26px;border-radius:10px;
-  }
-  .back:hover{background:var(--green2);}
-
   @media (max-width:880px){
     body{border-left-width:32px;}
     .page{padding:var(--s4) 22px var(--s5) 22px;}
     .trip-form .two,.trip-form .rounds{grid-template-columns:1fr;}
+    .navrow{margin-top:var(--s3);}
     .pick{flex:1 1 30%;padding:15px 18px;font-size:1rem;}
     .fc-days{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));}
   }
@@ -172,6 +183,11 @@
   <div class="head">
     <h1>The solution</h1>
     <span class="meta"><strong>Islay Benoit</strong></span>
+  </div>
+
+  <div class="navrow">
+    <a class="back" href="index.html">&larr; Back to home</a>
+    <a class="back ghost" href="takeaways.html">Takeaways &rarr;</a>
   </div>
 
   <p class="lede">
@@ -216,6 +232,7 @@
   </section>
 
   <section id="tabs-section" hidden>
+    <p class="summary" id="summary"></p>
     <div class="tabs">
       <h3>What will the weather ask of you?</h3>
       <p class="sub">Pick two. Hot and cold cancel each other out; wind and rain adds to either.</p>
@@ -229,7 +246,6 @@
     <div id="list-wrap"></div>
   </section>
 
-  <a class="back" href="index.html">&larr; Back to home</a>
 </div>
 
 <script>
@@ -563,15 +579,35 @@ form.addEventListener("submit", async function (e) {
     document.getElementById("tabs-section").hidden = false;
     statusEl.hidden = true;
 
-    const highs = days.slice(0, tripDays).map(function (d) { return d.high === null ? 70 : d.high; });
-    const lows = days.slice(0, tripDays).map(function (d) { return d.low === null ? 60 : d.low; });
-    const gusts = days.slice(0, tripDays).map(function (d) { return d.gust; });
-    const rains = days.slice(0, tripDays).map(function (d) { return d.rain; });
-    picked = [];
-    if (Math.max.apply(null, gusts) >= 20 || Math.max.apply(null, rains) >= 40) picked.push("windy");
-    if (Math.max.apply(null, highs) >= 80) picked.push("hot");
-    else if (Math.min.apply(null, lows) < 45) picked.push("cold");
-    if (picked.length > 2) picked = picked.slice(0, 2);
+    // A starting suggestion, not a decision. The buttons stay yours.
+    const trip = days.slice(0, tripDays);
+    const highs = trip.map(function (d) { return d.high === null ? 70 : d.high; });
+    const lows = trip.map(function (d) { return d.low === null ? 60 : d.low; });
+    const maxHigh = Math.max.apply(null, highs);
+    const minLow = Math.min.apply(null, lows);
+    const windDay = trip.filter(function (d) { return d.gust >= 20; })[0];
+    const rainDay = trip.filter(function (d) { return d.rain >= 40; })[0];
+
+    const suggested = [];
+    if (windDay || rainDay) suggested.push("windy");
+    if (maxHigh >= 80) suggested.push("hot");
+    else if (minLow < 45) suggested.push("cold");
+    picked = suggested.slice(0, 2);
+
+    const bits = [];
+    if (maxHigh >= 80) bits.push("<strong>" + data.place + " is hot this week</strong> \u2014 afternoons up to " + maxHigh + "\u00b0.");
+    else if (minLow < 45) bits.push("<strong>" + data.place + " runs cold</strong> \u2014 mornings down to " + minLow + "\u00b0.");
+    else bits.push("<strong>" + data.place + " looks mild</strong> \u2014 " + minLow + "\u00b0 to " + maxHigh + "\u00b0.");
+    if (windDay) bits.push("Wind on " + dowOf(windDay.date) + ", gusting " + windDay.gust + " mph.");
+    if (rainDay) bits.push("Rain on " + dowOf(rainDay.date) + ", " + rainDay.rain + "% chance.");
+
+    let line = bits.join(" ");
+    line += picked.length
+      ? " We put you on " + picked.map(function (k) { return LISTS[k].label; }).join(" + ")
+        + " as a starting point. If you run hot or cold differently, tap the buttons and it is yours."
+      : " Tap the buttons to build your list.";
+    document.getElementById("summary").innerHTML = line;
+
     renderPicks();
     renderList();
 
