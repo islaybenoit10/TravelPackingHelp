@@ -1,1 +1,641 @@
-PLACEHOLDER_SOLUTION
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The solution — Travel Packing Help</title>
+<style>
+  :root{
+    --ink:#26453a;
+    --grey:#6b897c;
+    --line:#dbeade;
+    --cream:#f7fbf7;
+    --rail:#e3f0e7;
+    --green:#3f8f63;
+    --green2:#5faa7e;
+    --sky:#cfe4f2;
+    --sky2:#a8cde8;
+    --s1:8px;  --s2:16px; --s3:24px; --s4:40px; --s5:56px;
+    --radius:14px;
+    --t1:clamp(2.1rem,4.6vw,3.4rem);
+    --t2:1.5rem;
+    --t3:1.05rem;
+    --t4:.92rem;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:"Helvetica Neue",Helvetica,Arial,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:17px;
+    line-height:1.5;
+    border-left:62px solid var(--rail);
+  }
+  .page{max-width:1120px;padding:var(--s5) var(--s4) calc(var(--s5) + var(--s3)) 48px;margin:0 auto;}
+
+  .head{
+    display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);
+    padding-bottom:var(--s2);border-bottom:3px solid var(--green);flex-wrap:wrap;
+  }
+  .head h1{margin:0;font-size:var(--t1);font-weight:800;letter-spacing:-.025em;line-height:1.02;}
+  .head .meta{font-size:var(--t4);color:var(--grey);white-space:nowrap;}
+  .head .meta strong{color:var(--ink);font-weight:700;}
+
+  .navrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:var(--s3);}
+  .back{
+    display:inline-block;background:#3f8f63;color:#fff;
+    text-decoration:none;font-weight:700;font-size:.92rem;
+    padding:12px 22px;border-radius:10px;
+  }
+  .back:hover{background:#5faa7e;}
+  .back.ghost{background:#fff;color:#3f8f63;border:1.5px solid #3f8f63;}
+  .back.ghost:hover{background:#eaf6ee;}
+
+  .lede{margin:var(--s4) 0 0;font-size:1.14rem;max-width:54ch;color:#3a5a4a;}
+  .lede em{color:var(--grey);display:block;margin-top:var(--s1);font-style:italic;}
+
+  .trip-form{
+    display:grid;gap:var(--s4);background:#fff;border:1.5px solid var(--line);
+    border-radius:var(--radius);padding:var(--s4);margin-top:var(--s4);max-width:720px;
+  }
+  .trip-form .row{display:grid;gap:var(--s1);}
+  .trip-form label{font-weight:700;font-size:var(--t4);letter-spacing:.01em;}
+  .trip-form .two{display:grid;grid-template-columns:2fr 1fr;gap:var(--s2);}
+  .trip-form .rounds{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);}
+  .trip-form .sub{font-size:.85rem;color:var(--grey);line-height:1.4;}
+  input{
+    font:inherit;padding:14px 16px;border:1.5px solid var(--line);
+    border-radius:10px;background:#fff;width:100%;color:var(--ink);min-height:50px;
+  }
+  input:focus{outline:none;border-color:var(--green2);box-shadow:0 0 0 3px rgba(95,170,126,.22);}
+  button{
+    font:inherit;font-weight:700;background:var(--green);color:#fff;
+    border:0;border-radius:10px;padding:15px 28px;min-height:50px;cursor:pointer;justify-self:start;
+    transition:background .12s ease;
+  }
+  button:hover{background:var(--green2);}
+  button:disabled{opacity:.55;cursor:progress;}
+  .status{font-size:var(--t4);margin:0;color:var(--grey);}
+  .status.error{color:#c0693a;font-weight:600;}
+
+  #fc-section{margin-top:var(--s5);}
+  #fc-section[hidden]{display:none;}
+  .fc-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);flex-wrap:wrap;margin-bottom:var(--s2);}
+  .fc-head h3{margin:0;font-size:var(--t2);font-weight:800;letter-spacing:-.015em;}
+  .fc-head span{font-size:var(--t4);color:var(--grey);}
+  .fc-days{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));
+    gap:var(--s2);list-style:none;margin:0;padding:0;
+  }
+  .fc-day{background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:var(--s2);}
+  .fc-day.in-trip{border-color:var(--green2);background:linear-gradient(170deg,#ffffff 0%,#eaf6ee 100%);}
+  .fc-day .dow{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--grey);margin:0 0 var(--s1);}
+  .fc-day .temp{font-size:1.4rem;font-weight:800;margin:0 0 4px;line-height:1;letter-spacing:-.01em;}
+  .fc-day .temp .lo{font-size:.85rem;font-weight:400;color:var(--grey);}
+  .fc-day .short{font-size:.78rem;color:var(--grey);margin:var(--s1) 0 0;min-height:2.3em;line-height:1.35;}
+  .fc-day .bits{display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--s1);font-size:.72rem;font-weight:700;}
+  .chip{background:#eaf6ee;color:#4e7365;padding:3px 8px;border-radius:6px;}
+  .chip.wind{background:var(--sky);color:#3a7396;}
+  .chip.rain{background:#dcebf7;color:#3f7ba3;}
+
+  #tabs-section{margin-top:var(--s5);}
+  #tabs-section[hidden]{display:none;}
+  .summary{
+    background:#eaf6ee;border-left:4px solid #5faa7e;
+    border-radius:0 10px 10px 0;
+    padding:14px 18px;margin:0 0 var(--s3);
+    font-size:1.02rem;line-height:1.55;color:#2f4c3f;
+  }
+  .summary strong{font-weight:800;color:#26453a;}
+  .tabs h3{margin:0 0 6px;font-size:1.4rem;font-weight:800;}
+  .tabs .sub{color:var(--grey);font-size:.95rem;margin:0 0 20px;}
+  .picks{display:flex;gap:var(--s2);flex-wrap:wrap;}
+  .pick{
+    font:inherit;font-weight:800;font-size:var(--t3);
+    padding:16px 34px;border-radius:12px;
+    border:2.5px solid var(--green);background:#fff;color:var(--green);
+    cursor:pointer;transition:all .12s ease;
+  }
+  .pick:hover{background:#eaf6ee;}
+  .pick.hot.on{background:linear-gradient(150deg,#3f8f63,#5faa7e);border-color:var(--green2);color:#fff;}
+  .pick.cold.on{background:var(--sky);border-color:var(--sky2);color:#26453a;}
+  .pick.windy.on{background:#f2d388;border-color:#f2d388;color:#5d4a12;}
+  .pick.on:hover{filter:brightness(1.06);}
+  .pick-note{font-size:var(--t4);color:var(--grey);margin:var(--s2) 0 0;}
+
+  #list-wrap{margin-top:var(--s4);}
+  .list-block{
+    background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:var(--s4);margin-bottom:var(--s3);
+  }
+  .list-block h4{margin:0 0 4px;font-size:var(--t2);font-weight:800;letter-spacing:-.015em;}
+  .list-block .count{font-size:.88rem;color:var(--grey);margin:0 0 var(--s3);font-weight:600;}
+  .list-block h5{
+    margin:var(--s3) 0 var(--s1);font-size:.75rem;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--green);font-weight:800;
+  }
+  .list-block h5:first-of-type{margin-top:var(--s1);}
+  .check{list-style:none;margin:0;padding:0;}
+  .check li{border-top:1px solid #e3efe7;padding:2px 0;}
+  .check li:first-child{border-top:none;}
+  .check label{
+    display:flex;align-items:flex-start;gap:var(--s2);
+    padding:10px 4px;cursor:pointer;font-size:var(--t3);border-radius:8px;
+  }
+  .check label:hover{background:#f2f9f4;}
+  .check input{
+    appearance:none;-webkit-appearance:none;
+    width:21px;height:21px;flex:0 0 21px;
+    border:2px solid #b8d6c3;border-radius:6px;
+    margin:2px 0 0;background:#fff;cursor:pointer;position:relative;
+  }
+  .check input:checked{background:var(--green);border-color:var(--green);}
+  .check input:checked::after{
+    content:"";position:absolute;left:6px;top:2px;
+    width:5px;height:10px;border:solid #fff;
+    border-width:0 2.5px 2.5px 0;transform:rotate(45deg);
+  }
+  .check input:checked + span{text-decoration:line-through;color:#8fa79a;}
+  .check li.nested{border-top:none;padding:0;}
+  .check ul.sub{
+    margin:0 0 6px 36px;padding:0 0 0 var(--s2);list-style:none;
+    border-left:2px solid var(--line);
+  }
+  .check ul.sub li{border-top:none;}
+  .check li.parent > label > span{font-weight:700;}
+  .empty{color:var(--grey);font-style:italic;font-size:var(--t3);margin:0;}
+
+  @media (max-width:880px){
+    body{border-left-width:32px;}
+    .page{padding:var(--s4) 22px var(--s5) 22px;}
+    .trip-form .two,.trip-form .rounds{grid-template-columns:1fr;}
+    .navrow{margin-top:var(--s3);}
+    .pick{flex:1 1 30%;padding:15px 18px;font-size:1rem;}
+    .fc-days{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="head">
+    <h1>The solution</h1>
+    <span class="meta"><strong>Islay Benoit</strong></span>
+  </div>
+
+  <div class="navrow">
+    <a class="back" href="index.html">&larr; Back to home</a>
+    <a class="back ghost" href="takeaways.html">Takeaways &rarr;</a>
+  </div>
+
+  <p class="lede">
+    Enter the tournament city and your rounds. You get the forecast for that week and a checklist built from it.
+    <em>You are at home &mdash; the tournament is not.</em>
+  </p>
+
+  <form class="trip-form" id="trip-form">
+    <div class="row">
+      <label for="city">Tournament city</label>
+      <div class="two">
+        <input id="city" type="text" placeholder="Phoenix" autocomplete="off" spellcheck="false">
+        <input id="state" type="text" placeholder="AZ" maxlength="2" autocomplete="off" spellcheck="false" aria-label="State">
+      </div>
+      <span class="sub">Any US city or town &mdash; misspellings are fine.</span>
+    </div>
+
+    <div class="row">
+      <label>Rounds on the trip</label>
+      <div class="rounds">
+        <div>
+          <input id="practice" type="number" min="0" max="5" value="1" aria-label="Practice rounds">
+          <span class="sub">Practice rounds</span>
+        </div>
+        <div>
+          <input id="tournament" type="number" min="0" max="5" value="3" aria-label="Tournament rounds">
+          <span class="sub">Tournament rounds</span>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" id="go">Get the forecast</button>
+    <p class="status" id="status" hidden></p>
+  </form>
+
+  <section id="fc-section" hidden>
+    <div class="fc-head">
+      <h3 id="fc-place"></h3>
+      <span id="fc-window"></span>
+    </div>
+    <ul class="fc-days" id="fc-days"></ul>
+  </section>
+
+  <section id="tabs-section" hidden>
+    <p class="summary" id="summary"></p>
+    <div class="tabs">
+      <h3>What will the weather ask of you?</h3>
+      <p class="sub">Pick two. Hot and cold cancel each other out; wind and rain adds to either.</p>
+      <div class="picks">
+        <button type="button" class="pick hot" data-pick="hot">Hot</button>
+        <button type="button" class="pick cold" data-pick="cold">Cold</button>
+        <button type="button" class="pick windy" data-pick="windy">Wind / Rain</button>
+      </div>
+      <p class="pick-note" id="pick-note">Nothing picked yet.</p>
+    </div>
+    <div id="list-wrap"></div>
+  </section>
+
+</div>
+
+<script>
+/* Islay's three lists. */
+const LISTS = {
+  hot: {
+    label: "Hot weather",
+    groups: [
+      { name: "Uniform", items: [
+        "Practice round outfit",
+        "3 tournament round outfits",
+        "Golf shoes + backup pair",
+        "Golf hat / visor"
+      ]},
+      { name: "Extra for heat", items: [
+        "Sun sleeves",
+        "Sunscreen",
+        "Aloe"
+      ]}
+    ]
+  },
+  cold: {
+    label: "Cold weather",
+    groups: [
+      { name: "Uniform", items: [
+        "Practice round outfit",
+        "3 tournament round outfits"
+      ]},
+      { name: "Extra for cold", items: [
+        "Base layers / thermal leggings",
+        "Quarter-zips",
+        "Golf vest",
+        "Golf jacket",
+        "Warm golf socks",
+        "Winter golf gloves",
+        "Hand warmers",
+        "Beanie / ear warmer",
+        "Neck warmer"
+      ]}
+    ]
+  },
+  windy: {
+    label: "Wind / Rain",
+    groups: [
+      { name: "Wind / Rain gear", items: [
+        "Windbreaker",
+        { item: "Rain gear", children: [
+          "Gloves",
+          "Rain pants",
+          "Rain jacket"
+        ]}
+      ]}
+    ]
+  }
+};
+
+let picked = [];
+
+function togglePick(key) {
+  const i = picked.indexOf(key);
+  if (i > -1) {
+    picked.splice(i, 1);
+  } else {
+    if (key === "hot") picked = picked.filter(function (k) { return k !== "cold"; });
+    if (key === "cold") picked = picked.filter(function (k) { return k !== "hot"; });
+    picked.push(key);
+    if (picked.length > 2) picked.shift();
+  }
+  renderPicks();
+  renderList();
+}
+
+function renderPicks() {
+  document.querySelectorAll(".pick").forEach(function (b) {
+    b.classList.toggle("on", picked.indexOf(b.dataset.pick) > -1);
+  });
+  const note = document.getElementById("pick-note");
+  note.textContent = picked.length
+    ? "Showing: " + picked.map(function (k) { return LISTS[k].label; }).join(" + ") + "."
+    : "Nothing picked yet.";
+}
+
+function renderList() {
+  const wrap = document.getElementById("list-wrap");
+  if (!picked.length) {
+    wrap.innerHTML = '<p class="empty">Pick one or two conditions above and the checklist appears here.</p>';
+    return;
+  }
+
+  const seen = {}, blocks = [];
+  const keyOf = function (it) { return (typeof it === "string" ? it : it.item).toLowerCase(); };
+
+  picked.forEach(function (key) {
+    LISTS[key].groups.forEach(function (g) {
+      const fresh = g.items.filter(function (it) {
+        const k = keyOf(it);
+        if (seen[k]) return false;
+        seen[k] = true;
+        return true;
+      });
+      if (fresh.length) blocks.push({ heading: g.name, items: fresh });
+    });
+  });
+
+  let total = 0;
+  blocks.forEach(function (b) {
+    b.items.forEach(function (it) {
+      total += 1;
+      if (typeof it === "object" && it.children) total += it.children.length;
+    });
+  });
+  const heads = picked.map(function (k) { return LISTS[k].label; }).join(" + ");
+
+  let html = '<div class="list-block"><h4>Tournament packing checklist</h4>';
+  html += '<p class="count" id="progress">0 of ' + total + ' packed &middot; ' + heads + '</p>';
+
+  const row = function (label, cls) {
+    return '<li' + (cls ? ' class="' + cls + '"' : '') + '><label>'
+      + '<input type="checkbox"><span>' + label + '</span></label></li>';
+  };
+
+  blocks.forEach(function (b) {
+    html += '<h5>' + b.heading + '</h5><ul class="check">';
+    b.items.forEach(function (it) {
+      if (typeof it === "object" && it.children) {
+        html += row(it.item, "parent");
+        html += '<li class="nested"><ul class="check sub">';
+        it.children.forEach(function (c) { html += row(c); });
+        html += "</ul></li>";
+      } else {
+        html += row(it);
+      }
+    });
+    html += "</ul>";
+  });
+  html += "</div>";
+
+  wrap.innerHTML = html;
+  wireProgress(total);
+}
+
+function wireProgress(total) {
+  const boxes = document.querySelectorAll("#list-wrap input[type=checkbox]");
+  const label = document.getElementById("progress");
+  const base = label.textContent.split(" \u00b7 ")[1] || "";
+  const update = function () {
+    let n = 0;
+    boxes.forEach(function (b) { if (b.checked) n++; });
+    label.textContent = n + " of " + total + " packed" + (n === total ? " \u2014 all set!" : " \u00b7 " + base);
+  };
+  boxes.forEach(function (b) { b.addEventListener("change", update); });
+  update();
+}
+
+/* City lookup, in the browser. */
+const KNOWN = {
+  "phoenix,az": [33.4484, -112.074],
+  "tempe,az": [33.4255, -111.94],
+  "tucson,az": [32.2226, -110.9747],
+  "scottsdale,az": [33.4942, -111.9261],
+  "spokane,wa": [47.6588, -117.426],
+  "pullman,wa": [46.7298, -117.1817],
+  "seattle,wa": [47.6062, -122.3321],
+  "missoula,mt": [46.8721, -113.994],
+  "boise,id": [43.615, -116.2023],
+  "denver,co": [39.7392, -104.9903],
+  "pensacola,fl": [30.4213, -87.2169]
+};
+
+async function findPlace(city, state) {
+  const key = city.trim().toLowerCase() + "," + state.trim().toLowerCase();
+  if (KNOWN[key]) return { lat: KNOWN[key][0], lon: KNOWN[key][1] };
+
+  const url = "https://nominatim.openstreetmap.org/search"
+    + "?city=" + encodeURIComponent(city.trim())
+    + "&state=" + encodeURIComponent(state.trim().toUpperCase())
+    + "&country=United+States&format=json&limit=1";
+
+  try {
+    const res = await fetch(url);
+    if (res.ok) {
+      const arr = await res.json();
+      if (arr && arr.length) {
+        return { lat: Number(arr[0].lat), lon: Number(arr[0].lon) };
+      }
+    }
+  } catch (e) {
+    // fall through
+  }
+  return null;
+}
+
+/* The forecast, straight from the National Weather Service. */
+async function nwsForecast(lat, lon) {
+  const pointsRes = await fetch("https://api.weather.gov/points/"
+    + Number(lat).toFixed(4) + "," + Number(lon).toFixed(4));
+  if (!pointsRes.ok) throw new Error("points " + pointsRes.status);
+  const points = await pointsRes.json();
+  const url = points && points.properties && points.properties.forecast;
+  if (!url) throw new Error("no forecast url");
+
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("forecast " + res.status);
+  const fc = await res.json();
+  const periods = (fc && fc.properties && fc.properties.periods) || [];
+
+  return periods.map(function (p) {
+    const nums = (String(p.windSpeed || "").match(/\d+/g) || []).map(Number);
+    const gust = nums.length ? Math.max.apply(null, nums) : 0;
+    const mid = nums.length
+      ? Math.round(nums.reduce(function (a, b) { return a + b; }, 0) / nums.length)
+      : 0;
+    const pop = p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value;
+    return {
+      date: (p.startTime || "").slice(0, 10),
+      name: p.name,
+      isDaytime: !!p.isDaytime,
+      high: p.isDaytime ? p.temperature : null,
+      low: !p.isDaytime ? p.temperature : null,
+      wind: mid,
+      gust: gust,
+      rainChance: pop === null || pop === undefined ? 0 : pop,
+      short: p.shortForecast || "",
+      windy: gust >= 20
+    };
+  });
+}
+
+async function getForecast(city, state, spot) {
+  try {
+    const days = await nwsForecast(spot.lat, spot.lon);
+    if (days.length) {
+      return { place: city + ", " + state.toUpperCase(), days: days };
+    }
+  } catch (e) {
+    // fall through
+  }
+
+  const query = "?city=" + encodeURIComponent(city)
+    + "&state=" + encodeURIComponent(state)
+    + "&lat=" + spot.lat + "&lon=" + spot.lon;
+  const res = await fetch(WORKER_URL + query);
+  return await res.json();
+}
+
+const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function dowOf(d) {
+  const x = new Date(d + "T12:00:00");
+  return isNaN(x) ? "" : DAY_NAMES[x.getDay()];
+}
+
+function collapseDays(periods) {
+  const byDate = {}, order = [];
+  periods.forEach(function (p) {
+    if (!byDate[p.date]) {
+      byDate[p.date] = { date: p.date, high: null, low: null, wind: 0, gust: 0, rain: 0, short: "" };
+      order.push(p.date);
+    }
+    const d = byDate[p.date];
+    d.wind = Math.max(d.wind, p.wind);
+    d.gust = Math.max(d.gust, p.gust);
+    d.rain = Math.max(d.rain, p.rainChance);
+    if (p.isDaytime) {
+      d.high = p.high;
+      if (p.short) d.short = p.short;
+    } else {
+      d.low = p.low;
+    }
+  });
+  return order.map(function (k) { return byDate[k]; });
+}
+
+const form = document.getElementById("trip-form");
+const statusEl = document.getElementById("status");
+const goBtn = document.getElementById("go");
+
+function setStatus(msg, isError) {
+  statusEl.textContent = msg;
+  statusEl.className = "status" + (isError ? " error" : "");
+  statusEl.hidden = false;
+}
+
+form.addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const city = document.getElementById("city").value.trim();
+  const state = document.getElementById("state").value.trim();
+  let practice = parseInt(document.getElementById("practice").value, 10);
+  let tournament = parseInt(document.getElementById("tournament").value, 10);
+  if (isNaN(practice)) practice = 0;
+  if (isNaN(tournament)) tournament = 0;
+
+  if (!city || !state) { setStatus("Enter a city and a state.", true); return; }
+  if (practice + tournament < 1) { setStatus("Add at least one round.", true); return; }
+
+  goBtn.disabled = true;
+  setStatus("Getting the forecast for " + city + ", " + state.toUpperCase() + "\u2026", false);
+
+  try {
+    const spot = await findPlace(city, state);
+    if (!spot) {
+      setStatus("I could not find " + city + ", " + state + ". Check the spelling and try again.", true);
+      goBtn.disabled = false;
+      return;
+    }
+
+    const data = await getForecast(city, state, spot);
+    if (data.error) { setStatus(data.error, true); goBtn.disabled = false; return; }
+
+    const days = collapseDays(data.days);
+    if (!days.length) { setStatus("No forecast came back for that location.", true); goBtn.disabled = false; return; }
+
+    const tripDays = Math.min(7, practice + tournament + 2);
+    document.getElementById("fc-place").textContent = data.place;
+    document.getElementById("fc-window").textContent =
+      "Next " + days.length + " days \u00b7 " + Math.min(days.length, tripDays) + " inside your trip window";
+
+    let html = "";
+    days.forEach(function (d, i) {
+      html += '<li class="fc-day' + (i < tripDays ? " in-trip" : "") + '">'
+        + '<p class="dow">' + dowOf(d.date) + "</p>"
+        + '<p class="temp">' + (d.high === null ? "\u2014" : d.high + "\u00b0")
+        + (d.low === null ? "" : ' <span class="lo">/ ' + d.low + "\u00b0</span>") + "</p>"
+        + '<p class="short">' + (d.short || "") + "</p>"
+        + '<div class="bits">'
+        + '<span class="chip' + (d.gust >= 20 ? " wind" : "") + '">' + d.wind + " mph</span>"
+        + '<span class="chip' + (d.rain >= 40 ? " rain" : "") + '">' + d.rain + "% rain</span>"
+        + "</div></li>";
+    });
+    document.getElementById("fc-days").innerHTML = html;
+    document.getElementById("fc-section").hidden = false;
+    document.getElementById("tabs-section").hidden = false;
+    statusEl.hidden = true;
+
+    // Judge by the afternoons first, since that is what you play in.
+    // A desert winter with 64-degree days and 38-degree mornings is a mild
+    // trip, not a cold one — only a genuinely cold day counts as cold.
+    const trip = days.slice(0, tripDays);
+    const highs = trip.map(function (d) { return d.high === null ? 70 : d.high; });
+    const lows = trip.map(function (d) { return d.low === null ? 60 : d.low; });
+    const maxHigh = Math.max.apply(null, highs);
+    const minLow = Math.min.apply(null, lows);
+    const coldDay = trip.filter(function (d) { return d.high !== null && d.high < 55; })[0];
+    const windDay = trip.filter(function (d) { return d.gust >= 20; })[0];
+    const rainDay = trip.filter(function (d) { return d.rain >= 40; })[0];
+
+    const isHot = maxHigh >= 80;
+    const isCold = !isHot && (coldDay || minLow < 35);
+
+    const suggested = [];
+    if (windDay || rainDay) suggested.push("windy");
+    if (isHot) suggested.push("hot");
+    else if (isCold) suggested.push("cold");
+    picked = suggested.slice(0, 2);
+
+    // Tee times are in the morning and rounds finish in the afternoon, so the
+    // useful sentence is about the swing across the day, not one number.
+    const swing = maxHigh - minLow;
+    const bits = [];
+    if (isHot) bits.push("<strong>" + data.place + " is hot this week</strong> \u2014 afternoons up to " + maxHigh + "\u00b0.");
+    else if (isCold) bits.push("<strong>" + data.place + " runs cold</strong> \u2014 only " + minLow + "\u00b0 to " + maxHigh + "\u00b0, so pack layers.");
+    else bits.push("<strong>" + data.place + " is mild this week</strong> \u2014 " + minLow + "\u00b0 to " + maxHigh + "\u00b0.");
+
+    if (swing >= 18) {
+      bits.push("You tee off around " + minLow + "\u00b0 and finish near " + maxHigh + "\u00b0, so bring layers you can take off \u2014 the weather changes a lot across one round.");
+    } else {
+      bits.push("Mornings and afternoons stay close, so one outfit per round is fine.");
+    }
+    bits.push("Worth checking your exact tee time before you pack either way.");
+
+    let line = bits.join(" ");
+    line += picked.length
+      ? " We put you on " + picked.map(function (k) { return LISTS[k].label; }).join(" + ")
+        + " as a starting point. If you run hot or cold differently, tap the buttons and it is yours."
+      : " Tap the buttons to build your list.";
+    document.getElementById("summary").innerHTML = line;
+
+    renderPicks();
+    renderList();
+
+    document.getElementById("fc-section").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    setStatus("I could not reach the forecast service. Check your connection and try again.", true);
+  }
+  goBtn.disabled = false;
+});
+
+document.querySelectorAll(".pick").forEach(function (b) {
+  b.addEventListener("click", function () { togglePick(b.dataset.pick); });
+});
+</script>
+
+</body>
+</html>
