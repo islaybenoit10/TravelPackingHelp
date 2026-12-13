@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233f8f63'/%3E%3Cpath d='M12 7v18' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M12 8h8l-2.6 3.2L20 15h-8z' fill='%23f2d388'/%3E%3Ccircle cx='19' cy='23' r='4' fill='white'/%3E%3C/svg%3E">
 <title>The solution — Travel Packing Help</title>
 <style>
   :root{
@@ -89,13 +90,16 @@
     display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));
     gap:var(--s2);list-style:none;margin:0;padding:0;
   }
-  .fc-day{background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:var(--s2);}
+  .fc-day{background:#fff;border:1.5px solid #dbeade;border-radius:var(--radius);padding:14px;
+    transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease;}
+  .fc-day:hover{border-color:var(--green2);transform:translateY(-2px);
+    box-shadow:0 6px 14px rgba(63,143,99,.16);}
   .fc-day.in-trip{border-color:var(--green2);background:linear-gradient(170deg,#ffffff 0%,#eaf6ee 100%);}
-  .fc-day .dow{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--grey);margin:0 0 var(--s1);}
-  .fc-day .temp{font-size:1.4rem;font-weight:800;margin:0 0 4px;line-height:1;letter-spacing:-.01em;}
+  .fc-day .dow{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--grey);margin:0 0 7px;}
+  .fc-day .temp{font-size:1.45rem;font-weight:800;margin:0 0 3px;line-height:1;}
   .fc-day .temp .lo{font-size:.85rem;font-weight:400;color:var(--grey);}
-  .fc-day .short{font-size:.78rem;color:var(--grey);margin:var(--s1) 0 0;min-height:2.3em;line-height:1.35;}
-  .fc-day .bits{display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--s1);font-size:.72rem;font-weight:700;}
+  .fc-day .short{font-size:.78rem;color:var(--grey);margin:8px 0 0;min-height:2.3em;}
+  .fc-day .bits{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;font-size:.72rem;font-weight:700;}
   .chip{background:#eaf6ee;color:#4e7365;padding:3px 8px;border-radius:6px;}
   .chip.wind{background:var(--sky);color:#3a7396;}
   .chip.rain{background:#dcebf7;color:#3f7ba3;}
@@ -430,6 +434,19 @@ const KNOWN = {
   "pensacola,fl": [30.4213, -87.2169]
 };
 
+/* Tidy what the user typed so the heading reads professionally:
+   "honolulu, h" -> "Honolulu, HI". */
+function tidyCityName(city) {
+  return String(city || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
+}
+
+function tidyState(state) {
+  return String(state || "").trim().toUpperCase().slice(0, 2);
+}
+
 async function findPlace(city, state) {
   const key = city.trim().toLowerCase() + "," + state.trim().toLowerCase();
   if (KNOWN[key]) return { lat: KNOWN[key][0], lon: KNOWN[key][1] };
@@ -493,7 +510,7 @@ async function getForecast(city, state, spot) {
   try {
     const days = await nwsForecast(spot.lat, spot.lon);
     if (days.length) {
-      return { place: city + ", " + state.toUpperCase(), days: days };
+      return { place: tidyCityName(city) + ", " + tidyState(state), days: days };
     }
   } catch (e) {
     // fall through
@@ -556,12 +573,12 @@ form.addEventListener("submit", async function (e) {
   if (practice + tournament < 1) { setStatus("Add at least one round.", true); return; }
 
   goBtn.disabled = true;
-  setStatus("Getting the forecast for " + city + ", " + state.toUpperCase() + "\u2026", false);
+  setStatus("Getting the forecast for " + tidyCityName(city) + ", " + tidyState(state) + "\u2026", false);
 
   try {
-    const spot = await findPlace(city, state);
+    const spot = await findPlace(tidyCityName(city), tidyState(state));
     if (!spot) {
-      setStatus("I could not find " + city + ", " + state + ". Check the spelling and try again.", true);
+      setStatus("I could not find " + tidyCityName(city) + ", " + tidyState(state) + ". Check the spelling and try again.", true);
       goBtn.disabled = false;
       return;
     }
@@ -573,9 +590,14 @@ form.addEventListener("submit", async function (e) {
     if (!days.length) { setStatus("No forecast came back for that location.", true); goBtn.disabled = false; return; }
 
     const tripDays = Math.min(7, practice + tournament + 2);
+    const roundWords = [];
+    if (practice > 0) roundWords.push(practice + " practice round" + (practice === 1 ? "" : "s"));
+    if (tournament > 0) roundWords.push(tournament + " tournament round" + (tournament === 1 ? "" : "s"));
+
     document.getElementById("fc-place").textContent = data.place;
     document.getElementById("fc-window").textContent =
-      "Next " + days.length + " days \u00b7 " + Math.min(days.length, tripDays) + " inside your trip window";
+      roundWords.join(" and ") + " \u00b7 plus two travel days \u00b7 showing "
+      + Math.min(days.length, tripDays) + " of the next " + days.length + " days";
 
     let html = "";
     days.forEach(function (d, i) {
