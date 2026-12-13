@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233f8f63'/%3E%3Cpath d='M12 7v18' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M12 8h8l-2.6 3.2L20 15h-8z' fill='%23f2d388'/%3E%3Ccircle cx='19' cy='23' r='4' fill='white'/%3E%3C/svg%3E">
 <title>Takeaways — Islay Benoit</title>
 <style>
   :root{
@@ -13,8 +14,6 @@
     --rail:#e3f0e7;
     --green:#3f8f63;
     --green2:#5faa7e;
-    --sky:#cfe4f2;
-    --sky2:#a8cde8;
     --s1:8px;  --s2:16px; --s3:24px; --s4:40px; --s5:56px;
     --radius:14px;
     --t1:clamp(2.1rem,4.6vw,3.4rem);
@@ -36,18 +35,28 @@
   .page{max-width:1120px;padding:var(--s5) var(--s4) calc(var(--s5) + var(--s3)) 48px;margin:0 auto;}
 
   .head{
-    display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);
+    display:flex;justify-content:space-between;align-items:baseline;gap:24px;
     padding-bottom:var(--s2);border-bottom:3px solid var(--green);flex-wrap:wrap;
   }
   .head h1{margin:0;font-size:var(--t1);font-weight:800;letter-spacing:-.025em;line-height:1.02;}
   .head .meta{font-size:var(--t4);color:var(--grey);white-space:nowrap;}
   .head .meta strong{color:var(--ink);font-weight:700;}
 
+  .navrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:var(--s3);}
+  .back{
+    display:inline-block;background:#3f8f63;color:#fff;
+    text-decoration:none;font-weight:700;font-size:.85rem;
+    padding:7px 14px;border-radius:8px;
+  }
+  .back:hover{background:#5faa7e;}
+  .back.ghost{background:#fff;color:#3f8f63;border:1.5px solid #3f8f63;}
+  .back.ghost:hover{background:#eaf6ee;}
+
   .takeaways{
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
     gap:var(--s3);
-    margin-top:var(--s5);
+    margin-top:var(--s4);
     align-items:start;
   }
   .tk{background:#eaf6ee;border-radius:var(--radius);padding:var(--s4) 32px;}
@@ -55,17 +64,10 @@
   .tk .prompt{margin:0 0 var(--s2);font-style:italic;color:var(--grey);font-size:.98rem;line-height:1.5;}
   .tk .answer{margin:0;font-size:var(--t3);line-height:1.65;color:#26453a;font-style:normal;}
 
-  .back{
-    display:inline-block;margin-top:var(--s5);background:var(--green);color:#fff;
-    text-decoration:none;font-weight:700;font-size:var(--t3);padding:15px 26px;border-radius:10px;
-  }
-  .back:hover{background:var(--green2);}
-  .back + .back{margin-left:14px;}
-
   @media (max-width:880px){
     body{border-left-width:32px;}
     .page{padding:var(--s4) 22px var(--s5) 22px;}
-    .back + .back{margin-left:0;margin-top:14px;}
+    .back + .back{margin-left:0;margin-top:12px;}
   }
 </style>
 </head>
@@ -75,6 +77,11 @@
   <div class="head">
     <h1>Takeaways</h1>
     <span class="meta"><strong>Islay Benoit</strong></span>
+  </div>
+
+  <div class="navrow">
+    <a class="back" href="index.html">&larr; Back to home</a>
+    <a class="back ghost" href="solution.html">&larr; The solution</a>
   </div>
 
   <div class="takeaways">
@@ -95,8 +102,6 @@
     </div>
   </div>
 
-  <a class="back" href="index.html">&larr; Back to home</a>
-  <a class="back" href="solution.html">&larr; The solution</a>
 </div>
 </body>
 </html>
